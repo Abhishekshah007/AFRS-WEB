@@ -1,5 +1,7 @@
 import { cache } from 'react'
 
+import { SITE_CACHE_TAGS } from '@/lib/cache/siteCacheTags'
+import { cachedQuery } from '@/lib/cache/withSiteCache'
 import { getPayloadClient } from '@/lib/payload'
 import { logCmsError } from '@/lib/resilience/logger'
 import { resolveEventType } from '@/lib/taxonomy'
@@ -40,17 +42,26 @@ export const DEFAULT_ARCHIVE_ROWS: ArchiveRowConfig[] = [
 
 const text = (value: string | null | undefined, fallback: string) => value?.trim() || fallback
 
-/** Programmes catalog page copy (events heroes + archive rows) with built-in fallbacks. */
-export const getProgrammePagesCopy = cache(async () => {
-  let catalog: Partial<ProgrammesCatalog> = {}
-  try {
+/** Raw catalog query, cached across requests until the Programmes catalog is saved. */
+const queryProgrammePagesCatalog = cachedQuery(
+  'programme-pages-catalog',
+  [SITE_CACHE_TAGS.courses, SITE_CACHE_TAGS.events],
+  async () => {
     const payload = await getPayloadClient()
-    catalog = (await payload.findGlobal({
+    return (await payload.findGlobal({
       slug: 'programmesCatalog',
       depth: 1,
       select: { archiveRows: true, eventsPage: true, eventsHub: true },
       overrideAccess: false,
     })) as ProgrammesCatalog
+  },
+)
+
+/** Programmes catalog page copy (events heroes + archive rows) with built-in fallbacks. */
+export const getProgrammePagesCopy = cache(async () => {
+  let catalog: Partial<ProgrammesCatalog> = {}
+  try {
+    catalog = await queryProgrammePagesCatalog()
   } catch (error) {
     logCmsError('getProgrammePagesCopy', error)
   }

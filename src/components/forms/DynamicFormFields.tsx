@@ -4,6 +4,8 @@ import type { ChangeEvent } from 'react'
 import type { DynamicFormField, DynamicFormSection } from '@/lib/forms/dynamicFormTypes'
 import { otherFieldKey, parseOptions } from '@/lib/forms/dynamicFormTypes'
 import { isOtherSelectValue } from '@/lib/forms/studyJobStatusOptions'
+import { CountryCodeSelect } from '@/components/forms/CountryCodeSelect'
+import { DEFAULT_DIAL_CODE, countryCodeKey } from '@/data/countryCodes'
 
 const inputClass =
   'w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:ring-2 focus:ring-slate-100'
@@ -24,6 +26,7 @@ function renderControlledField(
   onChange: (_name: string, _value: string) => void,
   onFileChange: (_name: string, _file: File | null) => void,
   disabled: boolean,
+  countryCodeValue?: string,
 ) {
   const shared = {
     disabled,
@@ -84,10 +87,22 @@ function renderControlledField(
           </p>
         </div>
       )
+    case 'tel':
+      // Country picker + national number; the code is stored as "<field>__countryCode".
+      return (
+        <div className="flex gap-2">
+          <CountryCodeSelect
+            className="w-28"
+            disabled={disabled}
+            value={countryCodeValue || DEFAULT_DIAL_CODE}
+            onChange={(dial) => onChange(countryCodeKey(field.name), dial)}
+          />
+          <input {...shared} type="tel" inputMode="tel" autoComplete="tel-national" />
+        </div>
+      )
     case 'date':
     case 'time':
     case 'email':
-    case 'tel':
     case 'number':
       return <input {...shared} type={field.fieldType} />
     default:
@@ -147,6 +162,7 @@ export function DynamicFormFields({
                           onChange,
                           onFileChange,
                           disabled,
+                          values[countryCodeKey(field.name)],
                         )}
                       </div>
                     </label>

@@ -8,6 +8,8 @@ import {
   mapEventToHubCard,
 } from '@/components/programmes/mapEvent'
 import type { HubEventCard } from '@/components/programmes/types'
+import { SITE_CACHE_TAGS } from '@/lib/cache/siteCacheTags'
+import { cachedQuery } from '@/lib/cache/withSiteCache'
 import { getPayloadClient } from '@/lib/payload'
 import { resolveEventType } from '@/lib/taxonomy'
 import type { Event as AfrsEvent } from '@/payload-types'
@@ -33,7 +35,7 @@ const MAX_EVENTS = 1000
  * *oldest* events, so newer ones silently disappeared once that many existed. Selecting
  * only card fields keeps this cheap.
  */
-export const loadPublishedEvents = cache(async (): Promise<AfrsEvent[]> => {
+const queryPublishedEvents = cachedQuery('published-events', [SITE_CACHE_TAGS.events], async (): Promise<AfrsEvent[]> => {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: 'events',
@@ -59,6 +61,12 @@ export const loadPublishedEvents = cache(async (): Promise<AfrsEvent[]> => {
   })
   return docs as AfrsEvent[]
 })
+
+/**
+ * Cached across requests (cleared when an event is saved). Upcoming/ongoing/completed is
+ * worked out per request from these dates, so the cache never goes stale with time.
+ */
+export const loadPublishedEvents = cache(() => queryPublishedEvents())
 
 /** Normalise `?type=a,b` / ['a','b'] / 'a' into a slug list (empty = any type). */
 export function parseEventTypes(type: string | string[] | null | undefined): string[] {

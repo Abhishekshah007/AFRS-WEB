@@ -1,5 +1,7 @@
 import type { GalleryThumb, HubEventCard, ResourcePerson } from '@/components/programmes/types'
 import { defaultGallery, defaultHubEvents, defaultResourcePersons, trainingChecklist } from '@/components/programmes/content'
+import { SITE_CACHE_TAGS } from '@/lib/cache/siteCacheTags'
+import { cachedQuery } from '@/lib/cache/withSiteCache'
 import { getPayloadClient } from '@/lib/payload'
 import { resolveMediaUrl } from '@/lib/cms'
 import type { Media } from '@/payload-types'
@@ -11,20 +13,25 @@ type ProgrammesCatalogContent = {
   fallbackGallery?: Array<{ image?: number | Media | null; alt?: string | null }>
 }
 
+/** Cached across requests until the Programmes catalog is saved. */
+const queryCatalogGlobal = cachedQuery('programmes-catalog-fallbacks', [SITE_CACHE_TAGS.courses], async () => {
+  const payload = await getPayloadClient()
+  return (await payload.findGlobal({
+    slug: 'programmesCatalog',
+    depth: 1,
+    select: {
+      trainingChecklist: true,
+      fallbackHubEvents: true,
+      fallbackResourcePersons: true,
+      fallbackGallery: true,
+    },
+    overrideAccess: false,
+  })) as ProgrammesCatalogContent
+})
+
 async function readCatalogGlobal(): Promise<ProgrammesCatalogContent | null> {
   try {
-    const payload = await getPayloadClient()
-    return (await payload.findGlobal({
-      slug: 'programmesCatalog',
-      depth: 1,
-      select: {
-        trainingChecklist: true,
-        fallbackHubEvents: true,
-        fallbackResourcePersons: true,
-        fallbackGallery: true,
-      },
-      overrideAccess: false,
-    })) as ProgrammesCatalogContent
+    return await queryCatalogGlobal()
   } catch (error) {
     console.error('[programmes/content.server] Unable to load programmesCatalog global', error)
     return null

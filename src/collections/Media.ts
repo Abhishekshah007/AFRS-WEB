@@ -3,6 +3,16 @@ import type { CollectionConfig } from 'payload'
 import { isAdmin, isAdminOrEditor, mediaRead } from '../access'
 import { ADMIN_GROUPS } from '../config/adminGroups'
 
+/** "winter-internship_02.JPG" → "Winter internship 02". */
+export function altFromFilename(filename: string): string {
+  const words = filename
+    .replace(/\.[a-z0-9]+$/i, '')
+    .replace(/[-_.]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : 'Image'
+}
+
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: {
@@ -29,8 +39,25 @@ export const Media: CollectionConfig = {
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     ],
   },
+  hooks: {
+    beforeChange: [
+      ({ data, originalDoc }) => {
+        if (!data || String(data.alt ?? '').trim()) return data
+        const fromDoc = String(originalDoc?.alt ?? '').trim()
+        data.alt = fromDoc || altFromFilename(String(data.filename ?? originalDoc?.filename ?? ''))
+        return data
+      },
+    ],
+  },
   fields: [
-    { name: 'alt', type: 'text', required: true },
+    {
+      name: 'alt',
+      type: 'text',
+      admin: {
+        description:
+          'Describes the image for screen readers and Google. Filled from the file name when left empty (handy for bulk uploads).',
+      },
+    },
     { name: 'caption', type: 'text' },
     {
       name: 'isPrivate',

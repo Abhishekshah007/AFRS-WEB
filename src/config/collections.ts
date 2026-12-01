@@ -1,6 +1,7 @@
 import { Articles } from '../collections/Articles'
 import { ArticleCategories } from '../collections/ArticleCategories'
 import { EventTypes } from '../collections/EventTypes'
+import { ExamPrepPages } from '../collections/ExamPrepPages'
 import { AboutCertifications } from '../collections/AboutCertifications'
 import { Founders } from '../collections/Founders'
 import { ContactMessages } from '../collections/ContactMessages'
@@ -35,6 +36,7 @@ export const collections = [
   Scientists,
   ResourcePersons,
   ImpactStats,
+  ExamPrepPages,
   Notices,
   SitePopups,
   PartnersLogo,

@@ -4,6 +4,8 @@ import {
   flattenDocForEmail,
   sendSubmissionNotification,
 } from '@/lib/email/sendSubmissionNotification'
+import { loadRegistrationAnswers } from '@/lib/registration/loadRegistrationAnswers'
+import { answersToLabelledMap } from '@/lib/registration/registrationAnswers'
 import { logCmsError } from '@/lib/resilience/logger'
 import { buildSubmissionDocx, slugifyExportName } from '@/lib/submissions/generateSubmissionDocx'
 import type { SubmissionFormType } from '@/fields/submissionExport'
@@ -195,6 +197,23 @@ export function contactSubmissionExportHook() {
   }
 }
 
+/** Copy of a registration whose customResponses use the form's question labels as keys. */
+async function withLabelledAnswers(
+  req: PayloadRequest,
+  collection: 'courseRegistrations' | 'eventRegistrations',
+  doc: Record<string, unknown> & { id: string | number },
+): Promise<Record<string, unknown> & { id: string | number }> {
+  try {
+    const answers = await loadRegistrationAnswers(req.payload, collection, [
+      { id: doc.id, customResponses: doc.customResponses, event: doc.event },
+    ])
+    return { ...doc, customResponses: answersToLabelledMap(answers.get(String(doc.id)) ?? []) }
+  } catch (error) {
+    logCmsError('registrationAnswerLabels', error, { collection, id: doc.id })
+    return doc
+  }
+}
+
 export function registrationSubmissionExportHook(
   collection: 'courseRegistrations' | 'eventRegistrations',
 ) {
@@ -221,6 +240,9 @@ export function registrationSubmissionExportHook(
 
     if (!created && !statusChanged && !proofAdded) return
 
+    // Show form answers under their question labels (not internal keys) in the Word export and email.
+    const labelledDoc = await withLabelledAnswers(req, collection, doc)
+
     const title =
       collection === 'courseRegistrations'
         ? `Course Registration — ${String(doc.programmeTitle || 'Programme')}`
@@ -230,7 +252,7 @@ export function registrationSubmissionExportHook(
       await attachSubmissionExport({
         req,
         collection,
-        doc,
+        doc: labelledDoc,
         title,
         extraLines: [{ label: 'Export Version', value: created ? 'Initial' : 'Updated' }],
         replaceExisting: !created,
@@ -252,7 +274,7 @@ export function registrationSubmissionExportHook(
             collection === 'courseRegistrations'
               ? String(doc.programmeTitle || doc.fullName || 'Course')
               : String(doc.eventTitle || doc.fullName || 'Event'),
-          doc,
+          doc: labelledDoc,
         })
       } catch (error) {
         logCmsError('registrationNotify', error, { collection, id: doc.id })

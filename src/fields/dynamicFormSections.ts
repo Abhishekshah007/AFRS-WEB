@@ -1,4 +1,6 @@
 import type { Field } from 'payload'
+
+import { STUDY_JOB_STATUS_OPTIONS } from '../lib/forms/studyJobStatusOptions'
 import type { DynamicFormSection } from '@/lib/forms/dynamicFormTypes'
 
 export const DEFAULT_REGISTRATION_SECTIONS: DynamicFormSection[] = [
@@ -36,8 +38,7 @@ export const DEFAULT_REGISTRATION_SECTIONS: DynamicFormSection[] = [
         label: 'Current Study/Job Status',
         fieldType: 'select',
         required: true,
-        options:
-          'School Student (10th / 12th), Undergraduate Student, Postgraduate Student, Research Scholar / PhD, Intern / Trainee, Employed — Government, Employed — Private sector, Self-employed / Practitioner, Faculty / Academic, Unemployed / Between roles, Other',
+        options: STUDY_JOB_STATUS_OPTIONS,
       },
       {
         name: 'department-institute-name',

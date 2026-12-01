@@ -1,4 +1,5 @@
 import { isOtherSelectValue } from '@/lib/forms/studyJobStatusOptions'
+import { countryCodeKey, isValidDialCode } from '@/data/countryCodes'
 import { isValidEmail } from '@/lib/email'
 import { isValidCalendarDate, isValidPhoneNumber } from '@/lib/forms/fieldValidation'
 
@@ -54,9 +55,14 @@ export function validateCustomResponses(
       case 'email':
         if (!isValidEmail(value)) return `Enter a valid email address for ${field.label}.`
         break
-      case 'tel':
-        if (!isValidPhoneNumber(value)) return `Enter a valid phone number for ${field.label}.`
+      case 'tel': {
+        const dial = responses[countryCodeKey(field.name)]?.trim()
+        if (dial && !isValidDialCode(dial)) return `Choose a valid country code for ${field.label}.`
+        if (!isValidPhoneNumber(dial ? `${dial} ${value}` : value)) {
+          return `Enter a valid phone number for ${field.label}.`
+        }
         break
+      }
       case 'date':
         if (!isValidCalendarDate(value)) return `Choose a valid date for ${field.label}.`
         break

@@ -6,6 +6,7 @@ import {
   registrationCsvFilename,
 } from '@/lib/submissions/exportRegistrationsCsv'
 import { buildRegistrationsXlsx } from '@/lib/submissions/exportRegistrationsXlsx'
+import { loadRegistrationAnswers } from '@/lib/registration/loadRegistrationAnswers'
 
 type RegistrationCollection = 'courseRegistrations' | 'eventRegistrations'
 
@@ -100,6 +101,9 @@ export function registrationCsvExportEndpoint(collection: RegistrationCollection
         user: req.user as User,
       })
 
+      // Form questions → labelled columns (from each event's form / the course form).
+      const answers = await loadRegistrationAnswers(req.payload, collection, docs)
+
       const format = readParam(url, 'format')
       if (format === 'xlsx') {
         if (collection !== 'eventRegistrations') {
@@ -109,7 +113,7 @@ export function registrationCsvExportEndpoint(collection: RegistrationCollection
           )
         }
 
-        const workbook = await buildRegistrationsXlsx(docs)
+        const workbook = await buildRegistrationsXlsx(docs, answers)
         const filterLabel = readParam(url, 'eventTitle') || readParam(url, 'eventSlug')
         const filename = registrationCsvFilename(collection, filterLabel).replace(/\.csv$/i, '.xlsx')
 
@@ -123,7 +127,7 @@ export function registrationCsvExportEndpoint(collection: RegistrationCollection
         })
       }
 
-      const csv = buildRegistrationsCsv(docs, collection)
+      const csv = buildRegistrationsCsv(docs, collection, answers)
       const filterLabel =
         collection === 'courseRegistrations'
           ? readParam(url, 'programmeTitle') || readParam(url, 'programmeId')

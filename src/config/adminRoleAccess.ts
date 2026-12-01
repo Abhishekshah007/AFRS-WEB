@@ -22,6 +22,7 @@ export const DEFAULT_HIDDEN_BY_ROLE: Record<
       'users',
       'articles',
       'articleCategories',
+      'examPrepPages',
       'galleryItems',
       'testimonials',
       'services',
@@ -48,6 +49,7 @@ export const DEFAULT_HIDDEN_BY_ROLE: Record<
     collections: [
       'articles',
       'articleCategories',
+      'examPrepPages',
       'aboutCertifications',
       'contactMessages',
       'courseRegistrations',

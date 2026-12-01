@@ -28,6 +28,9 @@ import * as migration_20261121_120000_media_is_private from './20261121_120000_m
 import * as migration_20261121_130000_cms_taxonomies from './20261121_130000_cms_taxonomies'
 import * as migration_20261121_140000_leader_profiles_to_cms from './20261121_140000_leader_profiles_to_cms'
 import * as migration_20261121_150000_cms_page_content from './20261121_150000_cms_page_content'
+import * as migration_20261128_120000_registration_status_email from './20261128_120000_registration_status_email'
+import * as migration_20261128_130000_exam_prep_pages from './20261128_130000_exam_prep_pages'
+import * as migration_20261128_140000_gallery_albums from './20261128_140000_gallery_albums'
 
 export const migrations = [
   {
@@ -179,5 +182,20 @@ export const migrations = [
     up: migration_20261121_150000_cms_page_content.up,
     down: migration_20261121_150000_cms_page_content.down,
     name: '20261121_150000_cms_page_content',
+  },
+  {
+    up: migration_20261128_120000_registration_status_email.up,
+    down: migration_20261128_120000_registration_status_email.down,
+    name: '20261128_120000_registration_status_email',
+  },
+  {
+    up: migration_20261128_130000_exam_prep_pages.up,
+    down: migration_20261128_130000_exam_prep_pages.down,
+    name: '20261128_130000_exam_prep_pages',
+  },
+  {
+    up: migration_20261128_140000_gallery_albums.up,
+    down: migration_20261128_140000_gallery_albums.down,
+    name: '20261128_140000_gallery_albums',
   },
 ]

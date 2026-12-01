@@ -1,4 +1,6 @@
 import type { RegistrationSettingsSource } from '@/domain/registration/types'
+import { SITE_CACHE_TAGS } from '@/lib/cache/siteCacheTags'
+import { cachedQuery } from '@/lib/cache/withSiteCache'
 import { getPayloadClient } from '@/lib/payload'
 import type { ProgrammeCategory, RegistrationForm } from '@/payload-types'
 
@@ -18,8 +20,7 @@ function mapRegistrationSettings(
   return raw as RegistrationSettingsSource
 }
 
-export async function findProgrammeRegistrationContext(programmeId?: string | null) {
-  if (!programmeId) return null
+async function queryProgrammeRegistrationContext(programmeId: string) {
 
   const payload = await getPayloadClient()
   const [programmeResult, registrationForm] = await Promise.all([
@@ -53,4 +54,16 @@ export async function findProgrammeRegistrationContext(programmeId?: string | nu
         }
       : null
   return { match, registrationForm }
+}
+
+/** Cached per programme until a programme, category or the registration form is saved. */
+const cachedProgrammeRegistrationContext = cachedQuery(
+  'programme-registration-context',
+  [SITE_CACHE_TAGS.courses],
+  queryProgrammeRegistrationContext,
+)
+
+export async function findProgrammeRegistrationContext(programmeId?: string | null) {
+  if (!programmeId) return null
+  return cachedProgrammeRegistrationContext(programmeId)
 }

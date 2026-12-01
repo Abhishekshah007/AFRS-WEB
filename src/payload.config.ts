@@ -69,6 +69,10 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
+    // Schema changes go through migrations only. Dev-mode "push" would silently alter
+    // whatever DATABASE_URL points at (often the live Neon DB) on `pnpm dev` or tests.
+    // Opt in with PAYLOAD_DB_PUSH=true when working against a throwaway local database.
+    push: process.env.PAYLOAD_DB_PUSH === 'true',
   }),
   sharp,
   plugins: [

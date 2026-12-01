@@ -6,6 +6,7 @@ import {
 } from '@/data/defaults/programmes/catalog'
 import { defaultServicesCatalog } from '@/data/defaults/services-catalog'
 import { getSiteUrl } from '@/lib/seo/site'
+import { examPrepPath, listExamPrepSlugs } from '@/lib/queries/exam-prep-pages'
 import {
   getSiteResourcePersons,
   RESOURCE_PERSONS_PATH,
@@ -22,9 +23,6 @@ const STATIC_PATHS = [
   '/courses/events',
   '/student-hub',
   '/student-hub/articles',
-  '/student-hub/ugc-net',
-  '/student-hub/fact',
-  '/student-hub/cuet',
   '/student-hub/career-guidance',
   '/events',
   '/contact',
@@ -48,7 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const payload = await getPayloadClient()
-    const [services, events, articles, categories, resourcePersons] = await Promise.all([
+    const [services, events, articles, categories, resourcePersons, examSlugs] = await Promise.all([
       payload.find({
         collection: 'services',
         where: { published: { equals: true } },
@@ -77,6 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         overrideAccess: false,
       }),
       getSiteResourcePersons(),
+      listExamPrepSlugs(),
     ])
 
     const serviceEntries: MetadataRoute.Sitemap = services.docs
@@ -145,8 +144,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ]
       : []
 
+    const examEntries: MetadataRoute.Sitemap = examSlugs.map((slug) => ({
+      url: `${origin}${examPrepPath(slug)}`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    }))
+
     return [
       ...staticEntries,
+      ...examEntries,
       ...serviceEntries,
       ...eventEntries,
       ...articleEntries,

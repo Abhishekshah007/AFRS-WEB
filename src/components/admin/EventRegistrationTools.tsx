@@ -54,7 +54,7 @@ export default function EventRegistrationTools() {
           Event
           <EventSelect
             allLabel="All events"
-            className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-md border text-orange-500 border-slate-300 bg-white px-3 py-2 text-sm"
             onChange={setSelectedEventSlug}
             selectedSlug={eventSlug}
           />

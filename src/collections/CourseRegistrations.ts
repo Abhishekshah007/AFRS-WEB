@@ -7,9 +7,13 @@ import {
   registrationContactFields,
   registrationPaymentFields,
   registrationPaymentProofFields,
+  rawCustomResponsesField,
+  registrationAnswersField,
+  registrationStatusEmailFields,
 } from '../fields'
 import { submissionExportField } from '../fields/submissionExport'
 import { registrationSubmissionExportHook } from '../lib/submissions/attachSubmissionExport'
+import { notifyRegistrationStatusHook } from '../hooks/notifyRegistrationStatus'
 
 export const CourseRegistrations: CollectionConfig = {
   slug: 'courseRegistrations',
@@ -38,9 +42,13 @@ export const CourseRegistrations: CollectionConfig = {
     },
   },
   hooks: {
-    afterChange: [registrationSubmissionExportHook('courseRegistrations')],
+    afterChange: [
+      registrationSubmissionExportHook('courseRegistrations'),
+      notifyRegistrationStatusHook('courseRegistrations'),
+    ],
   },
   fields: [
+    registrationAnswersField,
     {
       name: 'programmeType',
       type: 'select',
@@ -83,17 +91,12 @@ export const CourseRegistrations: CollectionConfig = {
     { name: 'preferredBatch', type: 'text' },
     { name: 'message', type: 'textarea' },
 
-    {
-      name: 'customResponses',
-      type: 'json',
-      admin: {
-        description: 'Additional answers from CMS-configured registration form fields.',
-      },
-    },
+    rawCustomResponsesField('Answers keyed by question id. Use the "Registration form answers" panel above to read them.'),
 
     ...registrationPaymentProofFields,
 
     ...registrationPaymentFields,
+    ...registrationStatusEmailFields,
     submissionExportField(),
   ],
 }

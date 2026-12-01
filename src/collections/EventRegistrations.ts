@@ -7,9 +7,13 @@ import {
   registrationContactFields,
   registrationPaymentFields,
   registrationPaymentProofFields,
+  rawCustomResponsesField,
+  registrationAnswersField,
+  registrationStatusEmailFields,
 } from '../fields'
 import { submissionExportField } from '../fields/submissionExport'
 import { registrationSubmissionExportHook } from '../lib/submissions/attachSubmissionExport'
+import { notifyRegistrationStatusHook } from '../hooks/notifyRegistrationStatus'
 
 export const EventRegistrations: CollectionConfig = {
   slug: 'eventRegistrations',
@@ -35,16 +39,19 @@ export const EventRegistrations: CollectionConfig = {
       'transactionProof',
     ],
     components: {
-      beforeList: [
-        '/components/admin/EventRegistrationTools',
-        '/components/admin/EventRegistrationCsvExport',
-      ],
+      // Event filter + Excel export. (The separate "Bulk CSV export" panel was removed as
+      // it duplicated this; the list's own Filters cover payment/registration status.)
+      beforeList: ['/components/admin/EventRegistrationTools'],
     },
   },
   hooks: {
-    afterChange: [registrationSubmissionExportHook('eventRegistrations')],
+    afterChange: [
+      registrationSubmissionExportHook('eventRegistrations'),
+      notifyRegistrationStatusHook('eventRegistrations'),
+    ],
   },
   fields: [
+    registrationAnswersField,
     { name: 'event', type: 'relationship', relationTo: 'events', required: true },
     { name: 'eventSlug', type: 'text', required: true, index: true },
     { name: 'eventTitle', type: 'text', required: true },
@@ -61,13 +68,7 @@ export const EventRegistrations: CollectionConfig = {
     { name: 'includeKit', type: 'checkbox', defaultValue: false },
     { name: 'kitPrice', type: 'number', defaultValue: 0 },
 
-    {
-      name: 'customResponses',
-      type: 'json',
-      admin: {
-        description: 'Answers to event-specific custom fields configured on the event.',
-      },
-    },
+    rawCustomResponsesField('Answers keyed by question id. Use the "Registration form answers" panel above to read them.'),
 
     ...registrationPaymentProofFields,
 
@@ -76,6 +77,7 @@ export const EventRegistrations: CollectionConfig = {
         ? { ...field, required: true, defaultValue: undefined }
         : field,
     ),
+    ...registrationStatusEmailFields,
     submissionExportField(),
   ],
 }

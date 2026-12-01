@@ -46,7 +46,8 @@ export function revalidatePlanForCollection(
     case 'testimonials':
       return plan(['/', '/services'], [SITE_CACHE_TAGS.home, SITE_CACHE_TAGS.services])
     case 'events': {
-      const paths = ['/events', '/courses/events', '/']
+      // Exam pages list linked events as batches.
+      const paths = ['/events', '/courses/events', '/', '/student-hub/[exam]']
       const detail = eventDetailPath(doc?.slug)
       if (detail) paths.push(detail)
       return plan(paths, [SITE_CACHE_TAGS.events, SITE_CACHE_TAGS.home, SITE_CACHE_TAGS.courses])
@@ -61,6 +62,8 @@ export function revalidatePlanForCollection(
         ['/events', '/courses/events', '/courses', '/events/[slug]', '/'],
         [SITE_CACHE_TAGS.events, SITE_CACHE_TAGS.home, SITE_CACHE_TAGS.courses],
       )
+    case 'examPrepPages':
+      return plan(['/student-hub', '/student-hub/[exam]', '/sitemap.xml'], [SITE_CACHE_TAGS.studentHub])
     case 'articles': {
       const paths = ['/student-hub/articles', '/articles']
       const detail = articleDetailPath(doc?.slug)
@@ -68,7 +71,7 @@ export function revalidatePlanForCollection(
       return plan(paths, [SITE_CACHE_TAGS.articles, SITE_CACHE_TAGS.studentHub, SITE_CACHE_TAGS.search])
     }
     case 'galleryItems':
-      return plan(['/gallery', '/services'], [SITE_CACHE_TAGS.gallery, SITE_CACHE_TAGS.services])
+      return plan(['/gallery', '/services', '/student-hub/[exam]'], [SITE_CACHE_TAGS.gallery, SITE_CACHE_TAGS.services])
     case 'impactStats':
     case 'partnersLogo':
     case 'sitePopups':
@@ -142,7 +145,7 @@ export function revalidatePlanForGlobal(slug: string): RevalidatePlan | null {
       )
     case 'studentHubContent':
       return plan(
-        ['/student-hub', '/student-hub/ugc-net', '/student-hub/cuet', '/student-hub/career-guidance', '/student-hub/fact'],
+        ['/student-hub', '/student-hub/[exam]', '/student-hub/career-guidance'],
         [SITE_CACHE_TAGS.studentHub],
       )
     default:
