@@ -1,4 +1,4 @@
-import type { GlobalConfig } from 'payload'
+import type { Field, GlobalConfig } from 'payload'
 
 import { editorManagedGlobalAccess } from '../access'
 import {
@@ -15,13 +15,18 @@ import { examAchieversField } from './fields/examAchievers'
 import { factPageFields } from './fields/factPage'
 import { ugcNetPageFields } from './fields/ugcNetPage'
 
+function hideLegacyField(field: Field): Field {
+  return { ...field, admin: { ...(field.admin ?? {}), hidden: true } } as Field
+}
+
 export const StudentHubContent: GlobalConfig = {
   slug: 'studentHubContent',
   label: 'Student Hub pages',
   access: editorManagedGlobalAccess,
   admin: {
     group: ADMIN_GROUPS.STUDENT_HUB,
-    description: 'Student Hub resources, exam-prep pages (UGC-NET, CUET, FACT), cards, and achievers.',
+    description:
+      'Student Hub academic resource cards and the Career Guidance page. Exam pages (UGC-NET, FACT, CUET, …) are now edited under Student Hub → Exam preparation.',
   },
   fields: [
     {
@@ -42,6 +47,9 @@ export const StudentHubContent: GlobalConfig = {
     {
       name: 'examPrep',
       type: 'array',
+      // Legacy: exam cards now come from the Exam preparation collection. Hidden, kept so
+      // existing data is preserved (it was copied there by migration 20261128_130000).
+      admin: { hidden: true },
       defaultValue: defaultExamPrep,
       fields: [
         { name: 'id', type: 'text', required: true },
@@ -54,12 +62,16 @@ export const StudentHubContent: GlobalConfig = {
         { name: 'watermark', type: 'text', required: true },
       ],
     },
-    examAchieversField('ugcNetAchievers', 'UGC-NET Achievers', defaultUgcNetAchievers),
-    examAchieversField('factAchievers', 'FACT Achievers', defaultFactAchievers),
-    examAchieversField('cuetAchievers', 'CUET Achievers', defaultCuetAchievers),
-    ...ugcNetPageFields,
-    ...factPageFields,
-    ...cuetPageFields,
+    // Legacy exam-page fields: moved to the Exam preparation collection. Hidden (not
+    // removed) so the stored content stays intact and no database columns are dropped.
+    ...[
+      examAchieversField('ugcNetAchievers', 'UGC-NET Achievers', defaultUgcNetAchievers),
+      examAchieversField('factAchievers', 'FACT Achievers', defaultFactAchievers),
+      examAchieversField('cuetAchievers', 'CUET Achievers', defaultCuetAchievers),
+      ...ugcNetPageFields,
+      ...factPageFields,
+      ...cuetPageFields,
+    ].map(hideLegacyField),
     ...careerGuidancePageFields,
   ],
 }

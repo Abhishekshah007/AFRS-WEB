@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Event as AfrsEvent } from '@/payload-types'
 
@@ -44,6 +44,13 @@ const row = (label: string) => DEFAULT_ARCHIVE_ROWS.find((r) => r.label === labe
 
 beforeEach(() => {
   events.length = 0
+  // Pin "today" so date-based rules don't drift as real time passes.
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(NOW)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
 })
 
 describe('archive: finished events are filed automatically', () => {

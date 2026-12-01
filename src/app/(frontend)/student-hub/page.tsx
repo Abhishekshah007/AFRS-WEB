@@ -1,5 +1,6 @@
 import { StudentHubView } from '@/components/student-hub/StudentHubView'
 import { getStudentHubContent } from '@/components/student-hub/content'
+import { getExamPrepCards } from '@/lib/queries/exam-prep-pages'
 import { getSiteVisitorTotal } from '@/lib/site/visitorTotal'
 import { getPayloadClient } from '@/lib/payload'
 import { getGalleryForPage } from '@/lib/queries/gallery'
@@ -16,16 +17,17 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default async function StudentHubPage() {
   const payload = await getPayloadClient()
-  const [site, content, galleryItems] = await Promise.all([
+  const [site, content, galleryItems, examCards] = await Promise.all([
     payload.findGlobal({ slug: 'siteSettings', depth: 0 }) as Promise<SiteSetting>,
     getStudentHubContent(),
     getGalleryForPage('studentHub'),
+    getExamPrepCards(),
   ])
 
   return (
     <StudentHubView
       resources={content.resources}
-      exams={content.exams}
+      exams={examCards}
       totalVisitors={await getSiteVisitorTotal(site)}
       galleryItems={galleryItems}
     />

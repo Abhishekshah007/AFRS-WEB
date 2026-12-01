@@ -68,6 +68,7 @@ export const AFRS_NAV_SECTIONS: AdminNavSection[] = [
       { type: 'global', slug: 'servicesPage' },
       { type: 'global', slug: 'legalPages' },
       { type: 'global', slug: 'studentHubContent' },
+      { type: 'collection', slug: 'examPrepPages' },
       { type: 'global', slug: 'siteSettings' },
       { type: 'global', slug: 'headerSettings' },
       { type: 'global', slug: 'footerSettings' },

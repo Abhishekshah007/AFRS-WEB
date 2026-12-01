@@ -1,3 +1,9 @@
+import {
+  answerColumns,
+  answerForColumn,
+  buildRegistrationAnswers,
+  type RegistrationAnswer,
+} from '@/lib/registration/registrationAnswers'
 import type { CourseRegistration, EventRegistration } from '@/payload-types'
 
 type RegistrationDoc = CourseRegistration | EventRegistration
@@ -67,49 +73,41 @@ function csvCell(value: unknown): string {
   return str
 }
 
-function flattenCustomResponses(doc: RegistrationDoc): Record<string, string> {
-  const raw = doc.customResponses
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
-
-  const flattened: Record<string, string> = {}
-  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
-    if (value === null || value === undefined) continue
-    flattened[`custom_${key}`] = String(value)
-  }
-  return flattened
-}
-
-function collectCustomColumns(docs: RegistrationDoc[]): string[] {
-  const keys = new Set<string>()
-  for (const doc of docs) {
-    for (const key of Object.keys(flattenCustomResponses(doc))) {
-      keys.add(key)
-    }
-  }
-  return Array.from(keys).sort()
-}
-
 function getColumnValue(doc: RegistrationDoc, key: string): unknown {
-  if (key.startsWith('custom_')) {
-    return flattenCustomResponses(doc)[key] ?? ''
-  }
   return (doc as unknown as Record<string, unknown>)[key]
 }
 
+/**
+ * @param answersById Question → answer rows per registration (from `loadRegistrationAnswers`).
+ *   Each form question becomes a column headed by its label.
+ */
 export function buildRegistrationsCsv(
   docs: RegistrationDoc[],
   collection: 'courseRegistrations' | 'eventRegistrations',
+  answersById?: Map<string, RegistrationAnswer[]>,
 ): string {
   const specificColumns = collection === 'courseRegistrations' ? COURSE_COLUMNS : EVENT_COLUMNS
-  const customColumns = collectCustomColumns(docs).map((key) => ({
-    key,
-    label: key.replace(/^custom_/, 'Custom: '),
-  }))
-  const columns = [...BASE_COLUMNS, ...specificColumns, ...customColumns]
+  const docAnswers = docs.map(
+    (doc) =>
+      answersById?.get(String(doc.id)) ?? buildRegistrationAnswers({ responses: doc.customResponses }),
+  )
+  const questions = answerColumns(docAnswers)
+  const columns = [...BASE_COLUMNS, ...specificColumns]
 
-  const header = columns.map((column) => csvCell(column.label)).join(',')
-  const rows = docs.map((doc) =>
-    columns.map((column) => csvCell(getColumnValue(doc, column.key))).join(','),
+  const header = [...columns.map((column) => column.label), ...questions.map((q) => q.label)]
+    .map(csvCell)
+    .join(',')
+  const rows = docs.map((doc, index) =>
+    [
+      ...columns.map((column) => getColumnValue(doc, column.key)),
+      ...questions.map((question) => {
+        const answer = answerForColumn(docAnswers[index], question)
+        if (!answer) return ''
+        return answer.file?.url ? `${answer.value} (${answer.file.url})` : answer.value
+      }),
+    ]
+      .map(csvCell)
+      .join(','),
   )
 
   return `\uFEFF${[header, ...rows].join('\r\n')}`

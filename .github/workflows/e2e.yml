@@ -35,6 +35,8 @@ jobs:
       NODE_OPTIONS: --no-deprecation
       PAYLOAD_SECRET: e2e-payload-secret-at-least-32-characters-long
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/afrs_e2e
+      # Throwaway CI database: let Payload create the schema (push is opt-in, see payload.config.ts).
+      PAYLOAD_DB_PUSH: 'true'
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
       CLOUDINARY_CLOUD_NAME: e2e-cloud
       CLOUDINARY_API_KEY: e2e-key

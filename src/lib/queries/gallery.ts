@@ -3,8 +3,8 @@ import type { SiteGalleryItem } from '@/components/gallery/SiteGallerySection'
 import type { GalleryThumb } from '@/components/programmes/types'
 import { defaultGallerySlides } from '@/components/service-detail/buildServiceContent'
 import type { GallerySlide } from '@/components/service-detail/types'
-import { SERVICE_DETAIL_IMAGES } from '@/components/service-detail/tokens'
 import { resolveMediaUrl } from '@/lib/cms'
+import { albumCoverMedia, albumPhotos, GALLERY_ALBUM_SORT } from '@/lib/gallery/albums'
 import {
   type GalleryBrand,
   type GalleryCategory,
@@ -17,9 +17,11 @@ import {
   isGalleryBrand,
   isGalleryCategory,
 } from '@/lib/gallery/constants'
+import { SITE_CACHE_TAGS } from '@/lib/cache/siteCacheTags'
+import { cachedQuery } from '@/lib/cache/withSiteCache'
 import { getPayloadClient } from '@/lib/payload'
 import { safeQuery } from '@/lib/resilience/safeQuery'
-import type { GalleryItem, Media } from '@/payload-types'
+import type { GalleryItem } from '@/payload-types'
 import type { Where } from 'payload'
 
 function buildFallbackHubItems(categories: GalleryCategory[], brand: GalleryBrand): SiteGalleryItem[] {
@@ -88,27 +90,30 @@ function mapDocToHubItem(
   return {
     key: String(doc.id),
     label: galleryCategoryLabel(category),
-    image: resolveMediaUrl(
-      doc.image as number | Media | null | undefined,
-      fallbackImageForCategory(category, index),
-    ),
+    image: resolveMediaUrl(albumCoverMedia(doc), fallbackImageForCategory(category, index)),
     href: galleryHref(category, brand),
   }
 }
 
-function mapDocToSlide(doc: GalleryItem, index: number, fallbacks: GallerySlide[]): GallerySlide {
-  return {
-    id: String(doc.id),
-    src: resolveMediaUrl(
-      doc.image as number | Media | null | undefined,
-      fallbacks[index % fallbacks.length]?.src ?? SERVICE_DETAIL_IMAGES.galleryLab,
-    ),
-    alt: doc.title ?? doc.label,
-    caption: doc.label ?? doc.title ?? 'Gallery',
-  }
+/** Every photo of the given albums as carousel slides (optionally capped). */
+function docsToSlides(docs: GalleryItem[], limit?: number): GallerySlide[] {
+  const slides = docs.flatMap((doc) =>
+    albumPhotos(doc).map((photo) => ({
+      id: `${doc.id}-${photo.id}`,
+      src: photo.src,
+      alt: photo.alt,
+      caption: doc.label || doc.title || 'Gallery',
+    })),
+  )
+  return typeof limit === 'number' ? slides.slice(0, limit) : slides
 }
 
-async function findCategoryCover(
+/** Slides for an explicit list of gallery albums (e.g. photos picked on an exam page). */
+export function galleryItemsToSlides(docs: GalleryItem[]): GallerySlide[] {
+  return docsToSlides(docs)
+}
+
+async function queryCategoryCover(
   category: GalleryCategory,
   brand: GalleryBrand,
 ): Promise<GalleryItem | null> {
@@ -118,7 +123,7 @@ async function findCategoryCover(
   const featured = await payload.find({
     collection: 'galleryItems',
     where: { and: [baseWhere, { featured: { equals: true } }] },
-    sort: 'order',
+    sort: GALLERY_ALBUM_SORT,
     limit: 1,
     depth: 1,
     overrideAccess: false,
@@ -129,7 +134,7 @@ async function findCategoryCover(
   const fallback = await payload.find({
     collection: 'galleryItems',
     where: baseWhere,
-    sort: 'order',
+    sort: GALLERY_ALBUM_SORT,
     limit: 1,
     depth: 1,
     overrideAccess: false,
@@ -137,6 +142,9 @@ async function findCategoryCover(
 
   return (fallback.docs[0] as GalleryItem | undefined) ?? null
 }
+
+/** Cached across requests until a gallery album is saved. */
+const findCategoryCover = cachedQuery('gallery-category-cover', [SITE_CACHE_TAGS.gallery], queryCategoryCover)
 
 export async function getCategoryHubItems(options?: GalleryPagePreset): Promise<SiteGalleryItem[]> {
   const categories = options?.categories ?? GALLERY_HUB_CATEGORIES.map((item) => item.value)
@@ -197,17 +205,11 @@ export async function getGalleryThumbs(options: GalleryPagePreset & { limit?: nu
     ).slice(0, limit)
   }
 
-  return docs.map((item) => ({
-    id: String(item.id),
-    src: resolveMediaUrl(
-      item.image as number | Media | null | undefined,
-      fallbackImageForCategory(
-        isGalleryCategory(item.category) ? item.category : 'events',
-        0,
-      ),
-    ),
-    alt: item.title,
-  }))
+  return docs
+    .flatMap((item) =>
+      albumPhotos(item).map((photo) => ({ id: `${item.id}-${photo.id}`, src: photo.src, alt: photo.alt })),
+    )
+    .slice(0, limit)
 }
 
 export function mapGalleryDocs(docs: GalleryItem[]): SiteGalleryItem[] {
@@ -240,16 +242,14 @@ export async function getPublishedGallerySlides(
         categories: options?.categories,
         category: options?.categories?.length === 1 ? options.categories[0] : undefined,
       }),
-      sort: 'order',
+      sort: GALLERY_ALBUM_SORT,
       limit: options?.limit ?? 8,
       depth: 1,
       overrideAccess: false,
     })
 
-    if (!docs.length) return defaultGallerySlides()
-
-    const fallbacks = defaultGallerySlides()
-    return (docs as GalleryItem[]).map((item, index) => mapDocToSlide(item, index, fallbacks))
+    const slides = docsToSlides(docs as GalleryItem[], options?.limit ?? 8)
+    return slides.length ? slides : defaultGallerySlides()
   } catch {
     return defaultGallerySlides()
   }
@@ -294,7 +294,6 @@ export async function getServiceGallerySlides(options: {
 }): Promise<GallerySlide[]> {
   const limit = options.limit ?? 8
   const brand = options.brand ?? 'afsl'
-  const fallbacks = defaultGallerySlides()
 
   try {
     const payload = await getPayloadClient()
@@ -302,28 +301,26 @@ export async function getServiceGallerySlides(options: {
     const linked = await payload.find({
       collection: 'galleryItems',
       where: buildPublishedGalleryWhere({ serviceId: options.serviceId }),
-      sort: 'order',
+      sort: GALLERY_ALBUM_SORT,
       limit,
       depth: 1,
       overrideAccess: false,
     })
 
-    if (linked.docs.length > 0) {
-      return (linked.docs as GalleryItem[]).map((item, index) => mapDocToSlide(item, index, fallbacks))
-    }
+    const linkedSlides = docsToSlides(linked.docs as GalleryItem[], limit)
+    if (linkedSlides.length > 0) return linkedSlides
 
     const labFallback = await payload.find({
       collection: 'galleryItems',
       where: buildPublishedGalleryWhere({ brand, category: 'lab' }),
-      sort: 'order',
+      sort: GALLERY_ALBUM_SORT,
       limit: Math.min(limit, 4),
       depth: 1,
       overrideAccess: false,
     })
 
-    if (labFallback.docs.length > 0) {
-      return (labFallback.docs as GalleryItem[]).map((item, index) => mapDocToSlide(item, index, fallbacks))
-    }
+    const labSlides = docsToSlides(labFallback.docs as GalleryItem[], Math.min(limit, 4))
+    if (labSlides.length > 0) return labSlides
   } catch {
     // fall through to static fallbacks below
   }
@@ -334,7 +331,7 @@ export async function getServiceGallerySlides(options: {
   return defaultGallerySlides()
 }
 
-export async function getGalleryPageItems(options?: {
+async function queryGalleryPageItems(options?: {
   brand?: GalleryBrand
   category?: GalleryCategory
   categories?: GalleryCategory[]
@@ -353,7 +350,7 @@ export async function getGalleryPageItems(options?: {
       categories: options?.categories,
       serviceId: options?.serviceId,
     }),
-    sort: 'order',
+    sort: GALLERY_ALBUM_SORT,
     limit: options?.limit ?? 60,
     depth: 1,
     overrideAccess: false,
@@ -362,7 +359,17 @@ export async function getGalleryPageItems(options?: {
   return docs as GalleryItem[]
 }
 
-export async function resolvePublishedServiceBySlug(
+/**
+ * Albums for /gallery and gallery thumbnails, cached per filter combination until a
+ * gallery album is saved (/gallery reads ?category=… so it renders on every request).
+ */
+export const getGalleryPageItems = cachedQuery(
+  'gallery-page-items',
+  [SITE_CACHE_TAGS.gallery, SITE_CACHE_TAGS.services],
+  queryGalleryPageItems,
+)
+
+async function queryPublishedServiceBySlug(
   slug: string,
 ): Promise<{ id: number; title: string; slug: string } | null> {
   const payload = await getPayloadClient()
@@ -384,3 +391,9 @@ export async function resolvePublishedServiceBySlug(
   }
 }
 
+/** Cached until a service is saved. */
+export const resolvePublishedServiceBySlug = cachedQuery(
+  'gallery-service-by-slug',
+  [SITE_CACHE_TAGS.services],
+  queryPublishedServiceBySlug,
+)

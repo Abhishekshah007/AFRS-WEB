@@ -2,6 +2,12 @@ import type { DynamicFormSection } from '@/lib/forms/dynamicFormTypes'
 import { flattenSections } from '@/lib/forms/dynamicFormTypes'
 import { isValidEmail } from '@/lib/email'
 import { isValidPhoneNumber } from '@/lib/forms/fieldValidation'
+import {
+  COUNTRY_CODE_SUFFIX,
+  DEFAULT_DIAL_CODE,
+  countryCodeKey,
+  isValidDialCode,
+} from '@/data/countryCodes'
 
 export type ExtractedContactFields = {
   fullName: string
@@ -52,7 +58,9 @@ function pickValue(
   labelIncludes: string[] = [],
   fieldType?: string,
 ): string {
-  for (const [key, value] of Object.entries(responses)) {
+  // Ignore stored country codes ("whatsapp__countryCode") — they are not the number.
+  const entries = Object.entries(responses).filter(([key]) => !key.endsWith(COUNTRY_CODE_SUFFIX))
+  for (const [key, value] of entries) {
     const trimmed = value?.trim()
     if (!trimmed) continue
     const normalized = normalizeKey(key)
@@ -64,7 +72,7 @@ function pickValue(
   }
 
   for (const field of labelIncludes) {
-    for (const [key, value] of Object.entries(responses)) {
+    for (const [key, value] of entries) {
       if (value?.trim() && normalizeKey(key).includes(field)) return value.trim()
     }
   }
@@ -110,7 +118,12 @@ export function extractContactFields(
   return {
     fullName,
     email,
-    countryCode: responses.countryCode?.trim() || '+91',
+    countryCode: [
+      telField ? responses[countryCodeKey(telField.name)] : undefined,
+      responses.countryCode,
+    ]
+      .map((value) => value?.trim())
+      .find((value): value is string => isValidDialCode(value)) ?? DEFAULT_DIAL_CODE,
     mobileNumber,
     organization: organization || 'Not provided',
     designation: designation || 'Participant',

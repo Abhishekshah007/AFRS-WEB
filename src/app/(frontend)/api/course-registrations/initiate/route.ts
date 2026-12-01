@@ -12,6 +12,7 @@ import { enforcePublicApiGuards } from '@/lib/security/publicApiGuards'
 import { PUBLIC_RATE_LIMITS } from '@/lib/security/rateLimit'
 import { isValidEmail } from '@/lib/email'
 import { isValidPhoneNumber } from '@/lib/forms/fieldValidation'
+import { isValidDialCode } from '@/data/countryCodes'
 
 type InitiatePayload = {
   programmeType?: string
@@ -52,6 +53,9 @@ export async function POST(req: Request) {
       return jsonError('Missing required fields.', 400)
     }
     if (!isValidEmail(body.email)) return jsonError('Please enter a valid email address.', 400)
+    if (body.countryCode && !isValidDialCode(body.countryCode)) {
+      return jsonError('Please choose a valid country code.', 400)
+    }
     if (!isValidPhoneNumber(`${body.countryCode || '+91'} ${body.mobileNumber}`)) {
       return jsonError('Please enter a valid mobile number with its country code.', 400)
     }

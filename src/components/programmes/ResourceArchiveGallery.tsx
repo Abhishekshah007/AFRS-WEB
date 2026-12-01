@@ -428,7 +428,8 @@ function PersonModalProfile({
       <div className="bg-slate-50 p-8">
         <PersonAvatar person={person} size="lg" />
         {person.title && (
-          <p className="mt-5 text-xs font-extrabold tracking-[0.18em] text-justify text-[var(--prog-primary)]">
+          // Long designations wrap as normal text (justify + wide letter-spacing left big gaps).
+          <p className="mt-5 text-left text-sm font-semibold leading-snug text-[var(--prog-primary)] [overflow-wrap:anywhere]">
             {person.title}
           </p>
         )}

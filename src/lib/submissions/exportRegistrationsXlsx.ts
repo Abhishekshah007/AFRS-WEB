@@ -1,5 +1,12 @@
 import ExcelJS from 'exceljs'
 
+import {
+  answerColumns,
+  answerForColumn,
+  buildRegistrationAnswers,
+  type RegistrationAnswer,
+} from '@/lib/registration/registrationAnswers'
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -36,11 +43,85 @@ function paymentProofValue(value: unknown): ExcelJS.CellValue {
   }
 }
 
-export async function buildRegistrationsXlsx(docs: unknown[]): Promise<Uint8Array> {
+function answerCellValue(answer: RegistrationAnswer | undefined): ExcelJS.CellValue {
+  if (!answer) return ''
+  const url = answer.file?.url
+  if (url && /^https?:\/\//i.test(url)) {
+    return { text: answer.value, hyperlink: url, tooltip: 'Open the uploaded file' }
+  }
+  return answer.value
+}
+
+/** Participant details shown before the form questions. */
+const HEAD_FIELDS = [
+  'id',
+  'createdAt',
+  'fullName',
+  'email',
+  'countryCode',
+  'mobileNumber',
+  'organization',
+  'designation',
+  'eventTitle',
+  'eventSlug',
+]
+
+/** Fee and payment details shown after the form questions. */
+const TAIL_FIELDS = [
+  'registrationCategoryName',
+  'registrationCategoryPrice',
+  'currency',
+  'participantRegion',
+  'areaOfInterest',
+  'includeKit',
+  'kitPrice',
+  'totalAmount',
+  'paymentMode',
+  'paymentMethod',
+  'paymentStatus',
+  'registrationStatus',
+  'transactionId',
+  'transactionDate',
+  'transactionTime',
+  'paymentReference',
+  'agreedToTerms',
+  'idProofFileName',
+  'idProofFileSize',
+]
+
+const HIDDEN_FIELDS = new Set([
+  'event',
+  'transactionProof',
+  'updatedAt',
+  'createdAt',
+  // Shown as one labelled column per question instead of a raw JSON blob.
+  'customResponses',
+  'exportDocument',
+  'notifyParticipant',
+  'statusNote',
+])
+
+const ANSWER_PREFIX = '__answer_'
+
+/**
+ * @param answersById Question → answer rows per registration (from `loadRegistrationAnswers`),
+ *   so each form question gets its own column headed by its label. Without it the stored
+ *   answer keys are turned into headings.
+ */
+export async function buildRegistrationsXlsx(
+  docs: unknown[],
+  answersById?: Map<string, RegistrationAnswer[]>,
+): Promise<Uint8Array> {
   const records = docs.map((doc) => {
     if (!isRecord(doc)) throw new TypeError('Registration export received an invalid document.')
     return doc
   })
+
+  const docAnswers = records.map(
+    (doc) =>
+      answersById?.get(String(doc.id)) ?? buildRegistrationAnswers({ responses: doc.customResponses }),
+  )
+  const questions = answerColumns(docAnswers)
 
   const workbook = new ExcelJS.Workbook()
   workbook.creator = 'AFRS'
@@ -50,67 +131,49 @@ export async function buildRegistrationsXlsx(docs: unknown[]): Promise<Uint8Arra
     views: [{ state: 'frozen', ySplit: 1 }],
   })
 
-  const fieldOrder = [
-    'id',
-    'createdAt',
-    'fullName',
-    'email',
-    'countryCode',
-    'mobileNumber',
-    'organization',
-    'designation',
-    'eventTitle',
-    'eventSlug',
-    'registrationCategoryName',
-    'registrationCategoryPrice',
-    'currency',
-    'participantRegion',
-    'areaOfInterest',
-    'includeKit',
-    'kitPrice',
-    'totalAmount',
-    'paymentMode',
-    'paymentMethod',
-    'paymentStatus',
-    'registrationStatus',
-    'transactionId',
-    'transactionDate',
-    'transactionTime',
-    'paymentReference',
-    'agreedToTerms',
-    'idProofFileName',
-    'idProofFileSize',
-    'customResponses',
-  ]
+  const known = new Set([...HEAD_FIELDS, ...TAIL_FIELDS])
   const discoveredFields = [...new Set(records.flatMap((doc) => Object.keys(doc)))]
   const fields = [
-    ...fieldOrder,
-    ...discoveredFields.filter(
-      (field) =>
-        !fieldOrder.includes(field) &&
-        !['event', 'transactionProof', 'updatedAt', 'createdAt'].includes(field),
-    ),
+    ...HEAD_FIELDS,
+    ...questions.map((_, index) => `${ANSWER_PREFIX}${index}`),
+    ...TAIL_FIELDS,
+    ...discoveredFields.filter((field) => !known.has(field) && !HIDDEN_FIELDS.has(field)),
     'transactionProof',
   ]
+  const questionFor = (field: string) =>
+    field.startsWith(ANSWER_PREFIX) ? questions[Number(field.slice(ANSWER_PREFIX.length))] : undefined
 
-  worksheet.columns = fields.map((field) => ({
-    header: field === 'transactionProof' ? 'Payment Proof' : labelForField(field),
-    key: field,
-    width: field === 'customResponses' ? 42 : field === 'transactionProof' ? 30 : 20,
-  }))
+  worksheet.columns = fields.map((field) => {
+    const question = questionFor(field)
+    return {
+      header: question
+        ? question.label
+        : field === 'transactionProof'
+          ? 'Payment Proof'
+          : labelForField(field),
+      key: field,
+      width: question
+        ? Math.min(Math.max(question.label.length + 4, 22), 40)
+        : field === 'transactionProof'
+          ? 30
+          : 20,
+    }
+  })
 
-  for (const doc of records) {
+  records.forEach((doc, docIndex) => {
     worksheet.addRow(
-      fields.map((field) =>
-        field === 'transactionProof' ? paymentProofValue(doc[field]) : cellValue(doc[field]),
-      ),
+      fields.map((field) => {
+        const question = questionFor(field)
+        if (question) return answerCellValue(answerForColumn(docAnswers[docIndex], question))
+        return field === 'transactionProof' ? paymentProofValue(doc[field]) : cellValue(doc[field])
+      }),
     )
-  }
+  })
 
   const header = worksheet.getRow(1)
   header.font = { bold: true, color: { argb: 'FFFFFFFF' } }
   header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF3B010B' } }
-  header.alignment = { vertical: 'middle' }
+  header.alignment = { vertical: 'middle', wrapText: true }
   worksheet.views = [{ state: 'frozen', ySplit: 1 }]
 
   return new Uint8Array(await workbook.xlsx.writeBuffer())

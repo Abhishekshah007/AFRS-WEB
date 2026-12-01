@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { DynamicFormFields } from '@/components/forms/DynamicFormFields'
+import { CountryCodeSelect } from '@/components/forms/CountryCodeSelect'
 import { PaymentInstructionsPanel } from '@/components/forms/PaymentInstructionsPanel'
 import { TurnstileField } from '@/components/security/TurnstileField'
 import type {
@@ -482,16 +483,10 @@ export function UnifiedRegistrationFlow({
                   onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
                 />
                 <div className="flex gap-2">
-                  <input
-                    className="h-11 w-20 rounded-xl border border-slate-200 px-2 text-sm"
-                    type="tel"
-                    inputMode="tel"
-                    aria-label="Country calling code"
-                    autoComplete="tel-country-code"
-                    maxLength={6}
-                    required
+                  <CountryCodeSelect
+                    className="h-11 w-28"
                     value={form.countryCode}
-                    onChange={(e) => setForm((p) => ({ ...p, countryCode: e.target.value }))}
+                    onChange={(countryCode) => setForm((p) => ({ ...p, countryCode }))}
                   />
                   <input
                     className="h-11 flex-1 rounded-xl border border-slate-200 px-3 text-sm"

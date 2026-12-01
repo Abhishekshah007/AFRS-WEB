@@ -18,6 +18,7 @@ Everything on the public site is now edited in the CMS. Leaving a text field emp
 | Resource persons (Courses page + their own Google-searchable pages) | Courses & training → Resource Persons |
 | Courses page "Archive" box | Course site settings → *Archive sidebar* (label + nature + event type; counts are automatic) |
 | /events and /courses/events hero text | Course site settings → *Events page hero*, *Online Events Hub hero* |
+| Exam preparation pages (UGC-NET, FACT, CUET, and new exams) | Student Hub → **Exam preparation** — one record per exam: hero image, Register button target (event / programme / any link), linked batches, content, achievers, FAQs, gallery, SEO. **Create new** adds an exam with its own page and Student Hub card. |
 | Article topics / event types | Website content → Article categories; Events & registrations → Event types |
 | Privacy Policy, Terms of Service | Page copy → Legal pages |
 | Phone, email, address (also used for Google business details) | Site-wide settings → Site identity (+ *Head office address (for Google)*) |
@@ -52,19 +53,23 @@ For every public form (contact, course interest, events, what is missing for UGC
 | **Registration Form** | Shared registration field settings |
 | **Student Hub Content** | UGC NET, FACT, CUET page content & achievers |
 
-## Gallery items (photos)
+## Gallery albums (photos)
 
-**Collection:** Content → **Gallery Items**
+**Collection:** Content → **Gallery**
 
-Each photo powers multiple places on the site depending on how you tag it.
+One entry = one **album** (an event, lab visit, training batch…), holding any number of photos. On `/gallery`, albums show newest first, grouped by year; clicking one opens a full-screen photo viewer.
+
+**Adding this month's photos:** Gallery → **Create new** → enter a title, date and place → in **Photos**, click **Create new** and select or drag all the photos at once (bulk upload; alt text is filled from the file name, so you don't need to type it) → Save. Drag photos to reorder them.
 
 ### Fields
 
 | Field | Purpose |
 |-------|---------|
-| **Title** | Internal name + alt text |
-| **Label** | Short caption |
-| **Image** | Upload (Media library) |
+| **Title** | Album name, also used as photo alt text |
+| **Date** / **Place** | When and where the photos were taken (albums sort by date) |
+| **Photos** | All photos in the album — select many files together |
+| **Cover photo** | Optional; the first photo is used when empty |
+| **Short caption** | Optional one-line caption |
 | **Category** | Lab, Training, Events, or Other |
 | **Brand** | AFRS, AFSL, or Both |
 | **Service** | Optional — links photo to one AFSL service detail page |
@@ -176,6 +181,8 @@ On the Services page, visitors can enter their name, case type, mobile number, e
 | **Course Registrations** | Course/training registration |
 
 Staff receive email alerts when `SUBMISSION_NOTIFY_EMAIL` is configured. DOCX exports may attach to records when applicable.
+
+Opening a registration shows **Registration form answers** at the top: every question from the form (including custom ones you added to the event, e.g. "Choose preferred slot") with the participant's answer. The Excel/CSV export has one column per question, headed by the question text.
 
 ## Notices & partners
 

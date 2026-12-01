@@ -253,7 +253,7 @@ function LeaderCard({
               {leader.bio}
             </p>
           )}
-          <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[var(--about-primary)]">
+          <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-(--about-primary)">
             Read biography <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
           </span>
         </div>
@@ -298,20 +298,20 @@ function ProfileBioDialog({ leader, onClose }: { leader: LeaderProfile; onClose:
             <X aria-hidden className="h-5 w-5" />
           </button>
 
-          <div className="h-2 bg-gradient-to-r from-[var(--about-primary)] via-brand-500 to-amber-400" />
+          <div className="h-2 bg-linear-to-r from-(--about-primary) via-brand-500 to-amber-400" />
           <div className="p-6 sm:p-10">
             <div className="flex items-center gap-5 pr-10">
               <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-brand-50 ring-4 ring-brand-50 sm:h-24 sm:w-24">
                 {leader.photoUrl ? (
                   <Image src={leader.photoUrl} alt={leader.name} fill className="object-cover" />
                 ) : (
-                  <div className="flex h-full items-center justify-center text-xl font-bold text-[var(--about-primary)]">
+                  <div className="flex h-full items-center justify-center text-xl font-bold text-(--about-primary)">
                     {leader.initials}
                   </div>
                 )}
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--about-primary)]">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-(--about-primary)">
                   AFRS Leadership
                 </p>
                 <h2
@@ -325,12 +325,12 @@ function ProfileBioDialog({ leader, onClose }: { leader: LeaderProfile; onClose:
             </div>
 
             {leader.message && (
-              <blockquote className="mt-8 border-l-2 border-[var(--about-primary)] pl-4 text-sm italic leading-relaxed text-slate-600">
+              <blockquote className="mt-8 border-l-2 border-(--about-primary) pl-4 text-sm italic leading-relaxed text-slate-600">
                 {leader.message}
               </blockquote>
             )}
             {biography ? (
-              <div className="mt-8 whitespace-pre-line text-sm leading-7 text-slate-700 sm:text-base">
+              <div className="mt-8 whitespace-pre-line text-sm leading-7 text-slate-700 sm:text-base text-justify">
                 {biography}
               </div>
             ) : (

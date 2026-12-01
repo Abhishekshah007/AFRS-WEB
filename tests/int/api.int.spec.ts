@@ -5,7 +5,8 @@ import { describe, it, beforeAll, expect } from 'vitest'
 
 let payload: Payload
 
-describe('API', () => {
+// Needs a local test database (TEST_DATABASE_URL in .env.test.local); see vitest.setup.ts.
+describe.skipIf(!process.env.TEST_DB_AVAILABLE)('API', () => {
   beforeAll(async () => {
     const payloadConfig = await config
     payload = await getPayload({ config: payloadConfig })

@@ -77,6 +77,7 @@ export interface Config {
     scientists: Scientist;
     resourcePersons: ResourcePerson;
     impactStats: ImpactStat;
+    examPrepPages: ExamPrepPage;
     notices: Notice;
     sitePopups: SitePopup;
     partnersLogo: PartnersLogo;
@@ -107,6 +108,7 @@ export interface Config {
     scientists: ScientistsSelect<false> | ScientistsSelect<true>;
     resourcePersons: ResourcePersonsSelect<false> | ResourcePersonsSelect<true>;
     impactStats: ImpactStatsSelect<false> | ImpactStatsSelect<true>;
+    examPrepPages: ExamPrepPagesSelect<false> | ExamPrepPagesSelect<true>;
     notices: NoticesSelect<false> | NoticesSelect<true>;
     sitePopups: SitePopupsSelect<false> | SitePopupsSelect<true>;
     partnersLogo: PartnersLogoSelect<false> | PartnersLogoSelect<true>;
@@ -289,7 +291,10 @@ export interface ArticleCategory {
  */
 export interface Media {
   id: number;
-  alt: string;
+  /**
+   * Describes the image for screen readers and Google. Filled from the file name when left empty (handy for bulk uploads).
+   */
+  alt?: string | null;
   caption?: string | null;
   /**
    * Set automatically for participant uploads (payment proofs, ID documents) and registration exports. Private files are hidden from the public API.
@@ -470,16 +475,34 @@ export interface Service {
   createdAt: string;
 }
 /**
- * Shared image library. Set Category + Brand for hub tiles. Link a Service for that service detail page gallery.
+ * One album per occasion (event, lab visit, training…). In "Photos", choose "Create new" and drop all the photos at once. Newest albums show first on the Gallery page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "galleryItems".
  */
 export interface GalleryItem {
   id: number;
+  /**
+   * e.g. "Winter Forensic Internship 2026". Shown on the album and used as photo alt text.
+   */
   title: string;
-  label: string;
-  image: number | Media;
+  /**
+   * When the photos were taken. Albums are sorted newest first.
+   */
+  eventDate?: string | null;
+  location?: string | null;
+  /**
+   * Add many photos at once: click "Create new" and select or drag several files together. Drag to reorder.
+   */
+  photos?: (number | Media)[] | null;
+  /**
+   * Optional. Shown on the album card; the first photo is used when empty.
+   */
+  image?: (number | null) | Media;
+  /**
+   * Optional one-line caption shown under the title.
+   */
+  label?: string | null;
   /**
    * Lab, Training, and Events appear on category hub tiles and /gallery filters.
    */
@@ -489,7 +512,7 @@ export interface GalleryItem {
    */
   brand: 'afrs' | 'afsl' | 'both';
   /**
-   * Link to the AFSL service whose detail page should show this image.
+   * Link to the AFSL service whose detail page should show these photos.
    */
   service?: (number | null) | Service;
   /**
@@ -501,11 +524,11 @@ export interface GalleryItem {
    */
   published?: boolean | null;
   /**
-   * When checked, this image is preferred as the category hub tile cover for its category.
+   * When checked, this album’s cover is preferred as the category hub tile.
    */
   featured?: boolean | null;
   /**
-   * Lower numbers appear first.
+   * Optional tie-breaker for albums on the same date (lower first).
    */
   order?: number | null;
   updatedAt: string;
@@ -625,78 +648,192 @@ export interface ImpactStat {
   createdAt: string;
 }
 /**
- * Official announcements shown on the home page Notice Board and /notices page.
+ * One page per exam (UGC-NET, FACT, CUET, …). Add a new exam with "Create new": it gets its own page, a card on the Student Hub page, and appears in the sitemap automatically. Empty sections are hidden on the page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "notices".
+ * via the `definition` "examPrepPages".
  */
-export interface Notice {
-  id: number;
-  title: string;
-  tag: 'Admission' | 'Service' | 'Results' | 'Partnership' | 'Event' | 'General';
-  noticeDate: string;
-  summary?: string | null;
-  /**
-   * Optional link for more details.
-   */
-  href?: string | null;
-  /**
-   * When unchecked, this entry is saved but hidden on the public website. Logged-in editors can still see it in the admin panel.
-   */
-  published?: boolean | null;
-  /**
-   * Lower numbers appear first.
-   */
-  order?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Poster popups for the homepage sequence. At most 5 popups can be live at once, including events marked “Show in homepage popup”.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sitePopups".
- */
-export interface SitePopup {
+export interface ExamPrepPage {
   id: number;
   /**
-   * Read aloud as the poster description. It is not shown as a heading on the poster.
+   * Exam name shown in the admin and on the Student Hub card, e.g. "UGC NET-JRF Coaching".
    */
   title: string;
-  image: number | Media;
   /**
-   * If set, the poster links here. Leave empty for a view-only poster. Close still dismisses the popup.
+   * Page address: /student-hub/<slug>. Generated from the title when empty. Do not change it after sharing the link.
    */
-  linkUrl?: string | null;
+  slug: string;
   /**
-   * Lower numbers appear first. Posters play before event popups.
-   */
-  order?: number | null;
-  /**
-   * Published posters count toward the 5-popup limit and appear on the homepage.
-   */
-  published?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Organisation logos in the partners carousel. Upload the logo under Media first if needed.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "partnersLogo".
- */
-export interface PartnersLogo {
-  id: number;
-  name: string;
-  logo?: (number | null) | Media;
-  /**
-   * When unchecked, this entry is saved but hidden on the public website. Logged-in editors can still see it in the admin panel.
+   * Unpublished exams have no public page or hub card.
    */
   published?: boolean | null;
   /**
-   * Lower numbers appear first.
+   * Lower numbers appear first on the Student Hub page.
    */
   order?: number | null;
+  cardBadge?: string | null;
+  cardSubtitle?: string | null;
+  cardDescription?: string | null;
+  cardCtaLabel?: string | null;
+  cardWatermark?: string | null;
+  heroEyebrow?: string | null;
+  heroTitlePrefix?: string | null;
+  heroTitleHighlight?: string | null;
+  heroDescription?: string | null;
+  /**
+   * Uses the registration link from the "Registration & batches" tab.
+   */
+  heroCtaLabel?: string | null;
+  /**
+   * Shown on the right of the hero. Leave empty for the decorative panel.
+   */
+  heroImage?: (number | null) | Media;
+  /**
+   * Small card over the hero panel, e.g. "Success rate".
+   */
+  heroMetricEyebrow?: string | null;
+  heroMetricValue?: string | null;
+  /**
+   * Used by the hero, batch and bottom "Register" buttons.
+   */
+  registrationLinkType?: ('section' | 'event' | 'programme' | 'url') | null;
+  /**
+   * Opens this event’s registration form.
+   */
+  registrationEvent?: (number | null) | Event;
+  /**
+   * Opens the registration form for this programme.
+   */
+  registrationProgramme?: (number | null) | Programme;
+  /**
+   * Full https:// link or a site path. External links open in a new tab.
+   */
+  registrationUrl?: string | null;
+  /**
+   * Events for this exam (batches, crash courses, mock tests). Upcoming and ongoing ones are shown as cards with their own Register buttons; finished ones hide automatically.
+   */
+  batches?: (number | Event)[] | null;
+  batchTitle?: string | null;
+  batchDetails?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  batchCtaLabel?: string | null;
+  registrationTitle?: string | null;
+  registrationSteps?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  bottomCtaTitle?: string | null;
+  bottomCtaDescription?: string | null;
+  bottomCtaTagline?: string | null;
+  bottomCtaPrimaryLabel?: string | null;
+  bottomCtaSecondaryLabel?: string | null;
+  bottomCtaContactLabel?: string | null;
+  overviewTitle?: string | null;
+  overviewSubtitle?: string | null;
+  overviewDescription?: string | null;
+  overviewBody?: string | null;
+  whyChooseTitle?: string | null;
+  whyChooseItems?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  programmeTitle?: string | null;
+  paperOneTitle?: string | null;
+  paperOneDescription?: string | null;
+  paperTwoTitle?: string | null;
+  paperTwoDescription?: string | null;
+  benefitsTitle?: string | null;
+  benefits?:
+    | {
+        title: string;
+        desc: string;
+        id?: string | null;
+      }[]
+    | null;
+  learningTitle?: string | null;
+  learningFlow?: string | null;
+  learningSteps?:
+    | {
+        label: string;
+        desc: string;
+        id?: string | null;
+      }[]
+    | null;
+  audienceTitle?: string | null;
+  audienceItems?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  audienceNote?: string | null;
+  featuresTitle?: string | null;
+  features?:
+    | {
+        feature: string;
+        details: string;
+        id?: string | null;
+      }[]
+    | null;
+  facultyTitle?: string | null;
+  facultyDescription?: string | null;
+  resourcesTitle?: string | null;
+  resourceItems?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  supportTitle?: string | null;
+  supportDescription?: string | null;
+  achieversEyebrow?: string | null;
+  achieversTitle?: string | null;
+  achievers?:
+    | {
+        name: string;
+        title?: string | null;
+        photo?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  statsValue?: string | null;
+  statsDescription?: string | null;
+  faqTitle?: string | null;
+  faqs?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Photos for this exam. Leave empty to show the general Student Hub gallery.
+   */
+  galleryItems?: (number | GalleryItem)[] | null;
+  quickNav?:
+    | {
+        label: string;
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Defaults to the exam title.
+   */
+  metaTitle?: string | null;
+  /**
+   * About 150 characters. Defaults to the hero description.
+   */
+  metaDescription?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -922,71 +1059,6 @@ export interface EventType {
   createdAt: string;
 }
 /**
- * Manage category titles and page copy here. Edit individual courses from Programmes; each course is a separate record.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "programmeCategories".
- */
-export interface ProgrammeCategory {
-  id: number;
-  kind: 'education' | 'training';
-  title: string;
-  /**
-   * Permanent URL identifier. Avoid changing it after sharing the category link.
-   */
-  slug: string;
-  icon: string;
-  summary: string;
-  intro?: string | null;
-  tag?: string | null;
-  tagTone?: ('blue' | 'green' | 'purple' | 'orange') | null;
-  /**
-   * Lower numbers appear first on the website.
-   */
-  sortOrder?: number | null;
-  body?: string | null;
-  highlightsTitle?: string | null;
-  highlightsNote?: string | null;
-  whoCanApply?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  outcomesTitle?: string | null;
-  outcomes?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  ctaLabel?: string | null;
-  vision?: string | null;
-  missionTitle?: string | null;
-  missionItems?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  extraSections?:
-    | {
-        title: string;
-        items?:
-          | {
-              text: string;
-              id?: string | null;
-            }[]
-          | null;
-        note?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  disclaimer?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * Each course is a separate record. Search or filter the list, then edit only the selected programme.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1086,6 +1158,147 @@ export interface Programme {
   createdAt: string;
 }
 /**
+ * Manage category titles and page copy here. Edit individual courses from Programmes; each course is a separate record.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "programmeCategories".
+ */
+export interface ProgrammeCategory {
+  id: number;
+  kind: 'education' | 'training';
+  title: string;
+  /**
+   * Permanent URL identifier. Avoid changing it after sharing the category link.
+   */
+  slug: string;
+  icon: string;
+  summary: string;
+  intro?: string | null;
+  tag?: string | null;
+  tagTone?: ('blue' | 'green' | 'purple' | 'orange') | null;
+  /**
+   * Lower numbers appear first on the website.
+   */
+  sortOrder?: number | null;
+  body?: string | null;
+  highlightsTitle?: string | null;
+  highlightsNote?: string | null;
+  whoCanApply?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  outcomesTitle?: string | null;
+  outcomes?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  ctaLabel?: string | null;
+  vision?: string | null;
+  missionTitle?: string | null;
+  missionItems?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  extraSections?:
+    | {
+        title: string;
+        items?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  disclaimer?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Official announcements shown on the home page Notice Board and /notices page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notices".
+ */
+export interface Notice {
+  id: number;
+  title: string;
+  tag: 'Admission' | 'Service' | 'Results' | 'Partnership' | 'Event' | 'General';
+  noticeDate: string;
+  summary?: string | null;
+  /**
+   * Optional link for more details.
+   */
+  href?: string | null;
+  /**
+   * When unchecked, this entry is saved but hidden on the public website. Logged-in editors can still see it in the admin panel.
+   */
+  published?: boolean | null;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Poster popups for the homepage sequence. At most 5 popups can be live at once, including events marked “Show in homepage popup”.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sitePopups".
+ */
+export interface SitePopup {
+  id: number;
+  /**
+   * Read aloud as the poster description. It is not shown as a heading on the poster.
+   */
+  title: string;
+  image: number | Media;
+  /**
+   * If set, the poster links here. Leave empty for a view-only poster. Close still dismisses the popup.
+   */
+  linkUrl?: string | null;
+  /**
+   * Lower numbers appear first. Posters play before event popups.
+   */
+  order?: number | null;
+  /**
+   * Published posters count toward the 5-popup limit and appear on the homepage.
+   */
+  published?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Organisation logos in the partners carousel. Upload the logo under Media first if needed.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partnersLogo".
+ */
+export interface PartnersLogo {
+  id: number;
+  name: string;
+  logo?: (number | null) | Media;
+  /**
+   * When unchecked, this entry is saved but hidden on the public website. Logged-in editors can still see it in the admin panel.
+   */
+  published?: boolean | null;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * People who registered for events. This is the list used for attendance and certificates.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1112,7 +1325,7 @@ export interface EventRegistration {
   includeKit?: boolean | null;
   kitPrice?: number | null;
   /**
-   * Answers to event-specific custom fields configured on the event.
+   * Answers keyed by question id. Use the "Registration form answers" panel above to read them.
    */
   customResponses?:
     | {
@@ -1154,6 +1367,14 @@ export interface EventRegistration {
   stripePaymentIntentId?: string | null;
   paymentConfirmedAt?: string | null;
   /**
+   * When ticked, saving a change to Payment status (Verified / Failed) or Registration status (Confirmed / Cancelled) emails the participant.
+   */
+  notifyParticipant?: boolean | null;
+  /**
+   * Optional. Included in the status email, e.g. the reason a payment was rejected or joining instructions.
+   */
+  statusNote?: string | null;
+  /**
    * Auto-generated DOCX export of this submission.
    */
   exportDocument?: (number | null) | Media;
@@ -1191,7 +1412,7 @@ export interface CourseRegistration {
   preferredBatch?: string | null;
   message?: string | null;
   /**
-   * Additional answers from CMS-configured registration form fields.
+   * Answers keyed by question id. Use the "Registration form answers" panel above to read them.
    */
   customResponses?:
     | {
@@ -1232,6 +1453,14 @@ export interface CourseRegistration {
   stripeCheckoutSessionId?: string | null;
   stripePaymentIntentId?: string | null;
   paymentConfirmedAt?: string | null;
+  /**
+   * When ticked, saving a change to Payment status (Verified / Failed) or Registration status (Confirmed / Cancelled) emails the participant.
+   */
+  notifyParticipant?: boolean | null;
+  /**
+   * Optional. Included in the status email, e.g. the reason a payment was rejected or joining instructions.
+   */
+  statusNote?: string | null;
   /**
    * Auto-generated DOCX export of this submission.
    */
@@ -1374,6 +1603,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'impactStats';
         value: number | ImpactStat;
+      } | null)
+    | ({
+        relationTo: 'examPrepPages';
+        value: number | ExamPrepPage;
       } | null)
     | ({
         relationTo: 'notices';
@@ -1586,8 +1819,11 @@ export interface ServicesSelect<T extends boolean = true> {
  */
 export interface GalleryItemsSelect<T extends boolean = true> {
   title?: T;
-  label?: T;
+  eventDate?: T;
+  location?: T;
+  photos?: T;
   image?: T;
+  label?: T;
   category?: T;
   brand?: T;
   service?: T;
@@ -1654,6 +1890,148 @@ export interface ImpactStatsSelect<T extends boolean = true> {
   tone?: T;
   published?: T;
   order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "examPrepPages_select".
+ */
+export interface ExamPrepPagesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  published?: T;
+  order?: T;
+  cardBadge?: T;
+  cardSubtitle?: T;
+  cardDescription?: T;
+  cardCtaLabel?: T;
+  cardWatermark?: T;
+  heroEyebrow?: T;
+  heroTitlePrefix?: T;
+  heroTitleHighlight?: T;
+  heroDescription?: T;
+  heroCtaLabel?: T;
+  heroImage?: T;
+  heroMetricEyebrow?: T;
+  heroMetricValue?: T;
+  registrationLinkType?: T;
+  registrationEvent?: T;
+  registrationProgramme?: T;
+  registrationUrl?: T;
+  batches?: T;
+  batchTitle?: T;
+  batchDetails?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  batchCtaLabel?: T;
+  registrationTitle?: T;
+  registrationSteps?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  bottomCtaTitle?: T;
+  bottomCtaDescription?: T;
+  bottomCtaTagline?: T;
+  bottomCtaPrimaryLabel?: T;
+  bottomCtaSecondaryLabel?: T;
+  bottomCtaContactLabel?: T;
+  overviewTitle?: T;
+  overviewSubtitle?: T;
+  overviewDescription?: T;
+  overviewBody?: T;
+  whyChooseTitle?: T;
+  whyChooseItems?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  programmeTitle?: T;
+  paperOneTitle?: T;
+  paperOneDescription?: T;
+  paperTwoTitle?: T;
+  paperTwoDescription?: T;
+  benefitsTitle?: T;
+  benefits?:
+    | T
+    | {
+        title?: T;
+        desc?: T;
+        id?: T;
+      };
+  learningTitle?: T;
+  learningFlow?: T;
+  learningSteps?:
+    | T
+    | {
+        label?: T;
+        desc?: T;
+        id?: T;
+      };
+  audienceTitle?: T;
+  audienceItems?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  audienceNote?: T;
+  featuresTitle?: T;
+  features?:
+    | T
+    | {
+        feature?: T;
+        details?: T;
+        id?: T;
+      };
+  facultyTitle?: T;
+  facultyDescription?: T;
+  resourcesTitle?: T;
+  resourceItems?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  supportTitle?: T;
+  supportDescription?: T;
+  achieversEyebrow?: T;
+  achieversTitle?: T;
+  achievers?:
+    | T
+    | {
+        name?: T;
+        title?: T;
+        photo?: T;
+        id?: T;
+      };
+  statsValue?: T;
+  statsDescription?: T;
+  faqTitle?: T;
+  faqs?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  galleryItems?: T;
+  quickNav?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  metaTitle?: T;
+  metaDescription?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1950,6 +2328,8 @@ export interface EventRegistrationsSelect<T extends boolean = true> {
   stripeCheckoutSessionId?: T;
   stripePaymentIntentId?: T;
   paymentConfirmedAt?: T;
+  notifyParticipant?: T;
+  statusNote?: T;
   exportDocument?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1997,6 +2377,8 @@ export interface CourseRegistrationsSelect<T extends boolean = true> {
   stripeCheckoutSessionId?: T;
   stripePaymentIntentId?: T;
   paymentConfirmedAt?: T;
+  notifyParticipant?: T;
+  statusNote?: T;
   exportDocument?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3208,7 +3590,7 @@ export interface RegistrationForm {
   createdAt?: string | null;
 }
 /**
- * Student Hub resources, exam-prep pages (UGC-NET, CUET, FACT), cards, and achievers.
+ * Student Hub academic resource cards and the Career Guidance page. Exam pages (UGC-NET, FACT, CUET, …) are now edited under Student Hub → Exam preparation.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "studentHubContent".
@@ -3797,6 +4179,7 @@ export interface AdminAccess {
                 | 'eventRegistrations'
                 | 'eventTypes'
                 | 'events'
+                | 'examPrepPages'
                 | 'galleryItems'
                 | 'sitePopups'
                 | 'impactStats'
