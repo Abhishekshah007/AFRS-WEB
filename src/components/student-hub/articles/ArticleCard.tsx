@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { isGeneratedArticleImage } from '@/lib/seo/metadata'
+import { ARTICLE_COVER_ASPECT, isGeneratedArticleImage } from '@/lib/seo/metadata'
 import Image from 'next/image'
 import type { ArticleListItem } from '@/components/student-hub/articles/types'
 import { getCategoryTagClass } from '@/components/student-hub/articles/categoryStyles'
@@ -15,20 +15,25 @@ export type ArticleCardProps = {
  */
 export function ArticleCard({ article }: ArticleCardProps) {
   const tagClass = getCategoryTagClass(article.category)
+  const generated = isGeneratedArticleImage(article.coverUrl)
 
   return (
     <article className={`${studentHubTokens.radiusCard} border border-slate-100 bg-white overflow-hidden shadow-sm card-pop h-full flex flex-col`}>
-      <div className="relative h-40 bg-gradient-to-br from-slate-100 to-slate-200">
+      {/* Same shape as the generated share image (1200×630), so it is never cropped on any screen. */}
+      <div className={`relative ${ARTICLE_COVER_ASPECT} bg-gradient-to-br from-slate-100 to-slate-200`}>
         {article.coverUrl ? (
-          <Image src={article.coverUrl} unoptimized={isGeneratedArticleImage(article.coverUrl)} alt="" fill sizes="(max-width: 768px) 100vw, 25vw" className="object-cover md:object-contain" loading="lazy" />
+          <Image src={article.coverUrl} unoptimized={generated} alt="" fill sizes="(max-width: 768px) 100vw, 25vw" className="object-cover" loading="lazy" />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center text-4xl opacity-30" aria-hidden>
             📄
           </div>
         )}
-        <span className={`absolute top-3 left-3 rounded-md px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${tagClass}`}>
-          {article.categoryLabel}
-        </span>
+        {/* The generated image already shows the category; don't cover its logo with a second one. */}
+        {!generated && (
+          <span className={`absolute top-3 left-3 rounded-md px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${tagClass}`}>
+            {article.categoryLabel}
+          </span>
+        )}
       </div>
       <div className="p-5 flex flex-col flex-1">
         <h3 className="font-extrabold text-slate-900 text-sm leading-snug line-clamp-2">

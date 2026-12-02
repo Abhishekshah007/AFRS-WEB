@@ -20,7 +20,6 @@ export const ARTICLE_CATEGORY_OPTIONS = [
   { label: 'Forensic Odontology', value: 'odontology' },
   { label: 'Forensic Anthropology', value: 'forensicAnthropology' },
   { label: 'Digital and Cyber Forensics', value: 'digitalForensics' },
-  { label: 'Artificial Intelligence (AI) & Machine Learning (ML)', value: 'aiMl' },
   { label: 'Forensic Biotechnology', value: 'forensicBiotechnology' },
   { label: 'Voice Analysis / Speaker Identification', value: 'voiceAnalysis' },
   { label: 'Forensic Accounting', value: 'forensicAccounting' },
