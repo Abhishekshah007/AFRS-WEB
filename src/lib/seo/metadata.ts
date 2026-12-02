@@ -89,6 +89,12 @@ export function articleGeneratedImagePath(
 }
 
 /** True for the generated /api/og/article image (serve as-is; it is already optimised and CDN-cached). */
+/**
+ * Tailwind aspect class matching the generated article image (1200×630). Frames that show
+ * a generated cover must use exactly this shape, otherwise `object-cover` crops its text.
+ */
+export const ARTICLE_COVER_ASPECT = 'aspect-[1200/630]'
+
 export function isGeneratedArticleImage(url: string | null | undefined): boolean {
   return Boolean(url?.startsWith('/api/og/article'))
 }

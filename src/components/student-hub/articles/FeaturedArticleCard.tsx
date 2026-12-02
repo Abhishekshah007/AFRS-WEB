@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { isGeneratedArticleImage } from '@/lib/seo/metadata'
+import { ARTICLE_COVER_ASPECT, isGeneratedArticleImage } from '@/lib/seo/metadata'
 import { getArticleHref } from '@/components/student-hub/articles/links'
 import type { FeaturedArticle } from '@/components/student-hub/articles/types'
 import { studentHubTokens } from '@/components/student-hub/tokens'
@@ -27,25 +27,36 @@ function formatDate(iso?: string) {
  */
 export function FeaturedArticleCard({ article }: FeaturedArticleCardProps) {
   const imageSrc = article.imageSrc ?? article.coverUrl
+  const generated = isGeneratedArticleImage(imageSrc)
 
   return (
     <article
       className={`${studentHubTokens.radiusCard} overflow-hidden bg-white shadow-lg border border-slate-100 grid md:grid-cols-2 card-pop`}
       aria-labelledby="featured-article-title"
     >
-      <div className="relative min-h-55 md:min-h-full bg-[#1b5e20] flex items-center justify-center p-8 overflow-hidden">
-        <span className="absolute top-4 left-4 z-10 rounded-full bg-brand-600 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+      {/*
+        Phones: the image's own shape (nothing cropped or stretched). Desktop: the column is
+        as tall as the text, so a generated cover is fitted inside (its edges blend into the
+        matching green); an uploaded photo fills the column.
+      */}
+      <div
+        className={`relative ${imageSrc ? `${ARTICLE_COVER_ASPECT} md:aspect-auto` : 'min-h-55'} md:min-h-full bg-[#124b39] flex items-center justify-center p-8 overflow-hidden`}
+      >
+        {/* Top-right on generated covers: their top-left holds the AFRS logo. */}
+        <span
+          className={`absolute top-4 z-10 rounded-full bg-brand-600 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white ${generated ? 'right-4' : 'left-4'}`}
+        >
           Editor&apos;s Choice
         </span>
 
         {imageSrc ? (
           <Image
             src={imageSrc}
-            unoptimized={isGeneratedArticleImage(imageSrc)}
+            unoptimized={generated}
             alt={article.title}
             fill
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="md:object-fill"
+            className={generated ? 'object-cover md:object-contain' : 'object-cover'}
             priority
           />
         ) : (

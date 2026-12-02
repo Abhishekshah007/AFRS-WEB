@@ -131,7 +131,6 @@ export const researchAreaTitles = [
   'Forensic Photography and Videography',
   'Multimedia Forensics',
   'Digital and Cyber Forensics',
-  'Artificial Intelligence (AI) & Machine Learning (ML)',
   'Voice Analysis / Speaker Identification',
 ]
 

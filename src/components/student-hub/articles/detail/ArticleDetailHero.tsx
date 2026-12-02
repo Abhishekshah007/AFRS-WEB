@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { isGeneratedArticleImage } from '@/lib/seo/metadata'
+import { ARTICLE_COVER_ASPECT, isGeneratedArticleImage } from '@/lib/seo/metadata'
 import type { ArticleDetailData } from '@/components/student-hub/articles/detail/types'
 import { formatArticleDate } from '@/components/student-hub/articles/detail/buildArticleDetail'
 import { getCategoryTagClass } from '@/components/student-hub/articles/categoryStyles'
@@ -53,7 +53,10 @@ export function ArticleDetailHero({ article }: ArticleDetailHeroProps) {
         <ArticleShareActions articleSlug={article.slug} title={article.title} />
       </div>
 
-      <div className="mt-8 relative aspect-[21/9] sm:aspect-[2.5/1] rounded-2xl overflow-hidden bg-[#1b5e20]">
+      {/* A generated cover keeps its own 1200×630 shape so its title text is never cropped. */}
+      <div
+        className={`mt-8 relative ${isGeneratedArticleImage(article.coverUrl) ? ARTICLE_COVER_ASPECT : 'aspect-[21/9] sm:aspect-[2.5/1]'} rounded-2xl overflow-hidden bg-[#1b5e20]`}
+      >
         {article.coverUrl ? (
           <Image src={article.coverUrl} unoptimized={isGeneratedArticleImage(article.coverUrl)} alt="" fill sizes="(max-width: 1024px) 100vw, 70vw" className="object-cover" priority />
         ) : (
