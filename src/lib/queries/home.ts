@@ -17,7 +17,7 @@ import type {
 import type { PaginatedDocs } from 'payload'
 import type { HomeFaqItem, HomeNoticeBoardItem } from '@/lib/queries/home-content'
 import { SITE_CACHE_TAGS } from '@/lib/cache/siteCacheTags'
-import { withSiteCache } from '@/lib/cache/withSiteCache'
+import { cachedQuery, utcDayKey } from '@/lib/cache/withSiteCache'
 import { mapHomeNotices, resolveHomeFaqs } from '@/lib/queries/home-content'
 import {
   buildHomePopupSlides,
@@ -161,11 +161,17 @@ async function loadHomePageData(): Promise<HomePageData> {
   }
 }
 
-const loadHomePageDataCached = withSiteCache('home-page-data-popups', [
-  SITE_CACHE_TAGS.home,
-  SITE_CACHE_TAGS.notices,
-], loadHomePageData)
+/**
+ * Cached until a home-related save — and per UTC day, because the events carousel and
+ * event popups depend on today's date (upcoming, registration open). Before, the cache
+ * only ended on a save, so finished or closed events stayed on the home page.
+ */
+const loadHomePageDataCached = cachedQuery(
+  'home-page-data-popups',
+  [SITE_CACHE_TAGS.home, SITE_CACHE_TAGS.notices],
+  (_day: string) => loadHomePageData(),
+)
 
 export async function getHomePageData(): Promise<HomePageData> {
-  return safeQuery('getHomePageData', () => loadHomePageDataCached(), EMPTY_HOME)
+  return safeQuery('getHomePageData', () => loadHomePageDataCached(utcDayKey()), EMPTY_HOME)
 }

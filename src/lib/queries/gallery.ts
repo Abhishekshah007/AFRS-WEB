@@ -230,10 +230,11 @@ export function mapGalleryDocs(docs: GalleryItem[]): SiteGalleryItem[] {
   })
 }
 
-export async function getPublishedGallerySlides(
-  options?: GalleryPagePreset & { limit?: number },
-): Promise<GallerySlide[]> {
-  try {
+/** Cached until a gallery album (or file) is saved. */
+const queryPublishedGallerySlideDocs = cachedQuery(
+  'gallery-slide-docs',
+  [SITE_CACHE_TAGS.gallery],
+  async (options?: GalleryPagePreset & { limit?: number }) => {
     const payload = await getPayloadClient()
     const { docs } = await payload.find({
       collection: 'galleryItems',
@@ -247,6 +248,15 @@ export async function getPublishedGallerySlides(
       depth: 1,
       overrideAccess: false,
     })
+    return docs as GalleryItem[]
+  },
+)
+
+export async function getPublishedGallerySlides(
+  options?: GalleryPagePreset & { limit?: number },
+): Promise<GallerySlide[]> {
+  try {
+    const docs = await queryPublishedGallerySlideDocs(options)
 
     const slides = docsToSlides(docs as GalleryItem[], options?.limit ?? 8)
     return slides.length ? slides : defaultGallerySlides()

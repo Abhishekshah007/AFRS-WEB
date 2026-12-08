@@ -10,6 +10,8 @@ import { defaultCuetAchievers, defaultCuetPageContent } from '@/data/defaults/st
 import { defaultFactAchievers, defaultFactPageContent } from '@/data/defaults/student-hub/fact'
 import { defaultUgcNetPageContent } from '@/data/defaults/student-hub/ugc-net'
 import { resolveMediaUrlOptional } from '@/lib/cms'
+import { SITE_CACHE_TAGS } from '@/lib/cache/siteCacheTags'
+import { cachedQuery } from '@/lib/cache/withSiteCache'
 import { getPayloadClient } from '@/lib/payload'
 import { buildExamPrepPageContent } from '@/lib/queries/exam-prep-page'
 import { galleryItemsToSlides, getPublishedGallerySlides } from '@/lib/queries/gallery'
@@ -191,8 +193,15 @@ function mapAchievers(doc: ExamPrepPage): ExamPrepAchiever[] {
     }))
 }
 
-const findPublishedExamPages = cache(async (): Promise<ExamPrepPage[] | null> => {
-  try {
+/**
+ * Exam records with their linked batches (events), gallery and media. Cached across
+ * requests until an exam page, event, gallery album or file is saved; which batches are
+ * upcoming/finished is worked out per page render, so the cache never goes stale by date.
+ */
+const queryPublishedExamPages = cachedQuery(
+  'published-exam-pages',
+  [SITE_CACHE_TAGS.studentHub, SITE_CACHE_TAGS.events, SITE_CACHE_TAGS.gallery],
+  async () => {
     const payload = await getPayloadClient()
     const { docs } = await payload.find({
       collection: 'examPrepPages',
@@ -203,6 +212,12 @@ const findPublishedExamPages = cache(async (): Promise<ExamPrepPage[] | null> =>
       overrideAccess: false,
     })
     return docs as ExamPrepPage[]
+  },
+)
+
+const findPublishedExamPages = cache(async (): Promise<ExamPrepPage[] | null> => {
+  try {
+    return await queryPublishedExamPages()
   } catch (error) {
     logCmsError('findPublishedExamPages', error)
     return null

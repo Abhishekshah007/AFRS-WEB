@@ -33,6 +33,12 @@ import {
   PartnerLogosSection,
 } from '@/components/home/sections'
 
+/**
+ * Rebuild at most hourly: this page depends on today's date (upcoming / registration
+ * open / finished). Its data is cached, so a rebuild normally does not touch the database.
+ */
+export const revalidate = 3600
+
 export const metadata: Metadata = buildPageMetadata({
   title: 'Forensic Science Education, Training & Services',
   description:

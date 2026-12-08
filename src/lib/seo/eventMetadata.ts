@@ -2,23 +2,36 @@ import type { Metadata } from 'next'
 import { cache } from 'react'
 
 import { resolveMediaUrlOptional, richTextToPlain } from '@/lib/cms'
+import { SITE_CACHE_TAGS } from '@/lib/cache/siteCacheTags'
+import { cachedQuery } from '@/lib/cache/withSiteCache'
 import { getPayloadClient } from '@/lib/payload'
 import { buildPageMetadata, optimizePosterSocialImage } from '@/lib/seo/metadata'
 import { clipMeta } from '@/lib/seo/site'
 import type { Event as AfrsEvent, Media } from '@/payload-types'
 
-/** One query per request for an event page and its metadata (React cache dedupes). */
-export const findPublishedEventBySlug = cache(async (slug: string) => {
-  const payload = await getPayloadClient()
-  const result = await payload.find({
-    collection: 'events',
-    where: { slug: { equals: slug }, published: { equals: true } },
-    limit: 1,
-    depth: 1,
-    overrideAccess: false,
-  })
-  return (result.docs[0] as AfrsEvent | undefined) ?? null
-})
+/** Cached across requests until an event is saved. */
+const queryPublishedEventBySlug = cachedQuery(
+  'published-event-by-slug',
+  [SITE_CACHE_TAGS.events],
+  async (slug: string) => {
+    const payload = await getPayloadClient()
+    const result = await payload.find({
+      collection: 'events',
+      where: { slug: { equals: slug }, published: { equals: true } },
+      limit: 1,
+      depth: 1,
+      overrideAccess: false,
+    })
+    return (result.docs[0] as AfrsEvent | undefined) ?? null
+  },
+)
+
+/**
+ * The event for an event page, its /register page and their metadata. Cached, so the
+ * hourly page refresh (dates decide "registration open") does not query the database;
+ * React cache dedupes within one render.
+ */
+export const findPublishedEventBySlug = cache((slug: string) => queryPublishedEventBySlug(slug))
 
 /**
  * Share/SEO metadata for an event URL. Used by both the event page and its /register
