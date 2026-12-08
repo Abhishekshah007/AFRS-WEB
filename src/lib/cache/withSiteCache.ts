@@ -15,6 +15,16 @@ export function withSiteCache<T>(
 }
 
 /**
+ * Today's date in UTC ("2026-12-08"). Pass it as a `cachedQuery` argument when the result
+ * depends on the date (upcoming / open / finished): a new day starts a new cache entry, so
+ * the database is read once per day instead of on every hourly page refresh. Event rules
+ * (mapEvent, isEventRegistrationOpen) also switch at UTC midnight.
+ */
+export function utcDayKey(now = new Date()): string {
+  return now.toISOString().slice(0, 10)
+}
+
+/**
  * Persistent cache for a CMS *query* that takes arguments (filters, slugs, ids). The
  * arguments are part of the cache key, so each filter combination is cached separately.
  *

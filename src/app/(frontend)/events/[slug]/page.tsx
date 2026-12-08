@@ -8,7 +8,7 @@ import {
   resolveMediaUrl,
   richTextToPlain,
 } from '@/lib/cms'
-import type { Event as AfrsEvent, Media } from '@/payload-types'
+import type { Media } from '@/payload-types'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { breadcrumbList, withContext } from '@/lib/seo/schema'
 import { eventShareMetadata, findPublishedEventBySlug } from '@/lib/seo/eventMetadata'
@@ -18,6 +18,12 @@ import { isEventRegistrationOpen } from '@/lib/registration/isEventRegistrationO
 import type { Metadata } from 'next'
 
 import { FALLBACK_BANNER_IMAGE } from '@/lib/constants/assets'
+
+/**
+ * Rebuild at most hourly: this page depends on today's date (upcoming / registration
+ * open / finished). Its data is cached, so a rebuild normally does not touch the database.
+ */
+export const revalidate = 3600
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -44,17 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EventDetailPage({ params }: Props) {
   const { slug } = await params
-  const payload = await getPayloadClient()
-
-  const result = await payload.find({
-    collection: 'events',
-    where: { slug: { equals: slug }, published: { equals: true } },
-    limit: 1,
-    depth: 1,
-    overrideAccess: false,
-  })
-
-  const evt = result.docs[0] as AfrsEvent | undefined
+  const evt = await findPublishedEventBySlug(slug)
   if (!evt) notFound()
 
   const banner = resolveMediaUrl(

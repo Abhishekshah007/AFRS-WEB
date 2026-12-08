@@ -1,4 +1,6 @@
 import { notFound } from 'next/navigation'
+import { SITE_CACHE_TAGS } from '@/lib/cache/siteCacheTags'
+import { cachedQuery } from '@/lib/cache/withSiteCache'
 import { getPayloadClient } from '@/lib/payload'
 import { formatEventDate, resolveMediaUrl, richTextToPlain } from '@/lib/cms'
 import { resolveEventType } from '@/lib/taxonomy'
@@ -9,10 +11,16 @@ import { categoriesToFeeTiers, resolveRegistrationConfig } from '@/lib/registrat
 import { EventRegistrationFlow } from '@/components/events/EventRegistrationFlow'
 import { resolveEventSlug } from '@/lib/utils/slugify'
 import { DEFAULT_REGISTRATION_SECTIONS } from '@/fields/dynamicFormSections'
-import type { Event as AfrsEvent, Media, RegistrationForm } from '@/payload-types'
+import type { Media, RegistrationForm } from '@/payload-types'
 import type { Metadata } from 'next'
 import { isEventRegistrationOpen } from '@/lib/registration/isEventRegistrationOpen'
 import { eventShareMetadata, findPublishedEventBySlug } from '@/lib/seo/eventMetadata'
+
+/**
+ * Rebuild at most hourly: this page depends on today's date (upcoming / registration
+ * open / finished). Its data is cached, so a rebuild normally does not touch the database.
+ */
+export const revalidate = 3600
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -28,26 +36,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
 }
 
+/** Shared registration form settings, cached until the registration form is saved. */
+const queryRegistrationForm = cachedQuery('registration-form-global', [SITE_CACHE_TAGS.courses], async () => {
+  const payload = await getPayloadClient()
+  return (await payload.findGlobal({
+    slug: 'registrationForm',
+    depth: 1,
+    overrideAccess: false,
+  })) as RegistrationForm
+})
+
 export default async function EventRegisterPage({ params }: Props) {
   const { slug } = await params
-  const payload = await getPayloadClient()
 
-  const [result, registrationForm] = await Promise.all([
-    payload.find({
-      collection: 'events',
-      where: { slug: { equals: slug }, published: { equals: true } },
-      limit: 1,
-      depth: 1,
-      overrideAccess: false,
-    }),
-    payload.findGlobal({
-      slug: 'registrationForm',
-      depth: 1,
-      overrideAccess: false,
-    }) as Promise<RegistrationForm>,
+  const [evt, registrationForm] = await Promise.all([
+    findPublishedEventBySlug(slug),
+    queryRegistrationForm(),
   ])
 
-  const evt = result.docs[0] as AfrsEvent | undefined
   if (!evt || !isEventRegistrationOpen(evt)) notFound()
   const eventSlug = resolveEventSlug(evt.slug, slug)
   if (!eventSlug) notFound()

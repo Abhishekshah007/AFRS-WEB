@@ -11,6 +11,12 @@ import {
 import { buildPageMetadata } from '@/lib/seo/metadata'
 import { breadcrumbList, faqPage, withContext } from '@/lib/seo/schema'
 
+/**
+ * Rebuild at most hourly: this page depends on today's date (upcoming / registration
+ * open / finished). Its data is cached, so a rebuild normally does not touch the database.
+ */
+export const revalidate = 3600
+
 type Props = { params: Promise<{ exam: string }> }
 
 /**
