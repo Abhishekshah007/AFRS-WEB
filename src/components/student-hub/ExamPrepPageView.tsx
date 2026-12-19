@@ -9,6 +9,8 @@ import { EventHubCard } from '@/components/programmes/EventHubCard'
 import { ExamPrepGalleryCarousel } from '@/components/student-hub/ExamPrepGalleryCarousel'
 import { studentHubTokens } from '@/components/student-hub/tokens'
 import type { ExamPrepPageData } from '@/lib/queries/exam-prep-pages'
+import { isEventCompleted } from '@/lib/events/schedule'
+import { useClientNow } from '@/lib/events/useClientNow'
 
 type Props = { data: ExamPrepPageData }
 
@@ -85,7 +87,12 @@ function SectionHeading({
  * Sections without content are hidden, so a new exam can start small.
  */
 export function ExamPrepPageView({ data }: Props) {
-  const { content, achievers, gallerySlides, registration, batches, heroImage } = data
+  const { content, achievers, gallerySlides, registration, heroImage } = data
+  // The page stays cached until an editor saves; hide batches that have finished since.
+  const now = useClientNow()
+  const batches = now
+    ? data.batches.filter((batch) => !batch.schedule || !isEventCompleted(batch.schedule, now))
+    : data.batches
   const hasRegisterSection = content.registrationSteps.length > 0 || has(content.bottomCtaTitle)
   return (
     <>

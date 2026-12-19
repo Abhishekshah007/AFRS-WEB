@@ -2,36 +2,35 @@ import type { Metadata } from 'next'
 import { cache } from 'react'
 
 import { resolveMediaUrlOptional, richTextToPlain } from '@/lib/cms'
-import { SITE_CACHE_TAGS } from '@/lib/cache/siteCacheTags'
+import { eventCacheTag } from '@/lib/cache/siteCacheTags'
 import { cachedQuery } from '@/lib/cache/withSiteCache'
 import { getPayloadClient } from '@/lib/payload'
 import { buildPageMetadata, optimizePosterSocialImage } from '@/lib/seo/metadata'
 import { clipMeta } from '@/lib/seo/site'
 import type { Event as AfrsEvent, Media } from '@/payload-types'
 
-/** Cached across requests until an event is saved. */
-const queryPublishedEventBySlug = cachedQuery(
-  'published-event-by-slug',
-  [SITE_CACHE_TAGS.events],
-  async (slug: string) => {
-    const payload = await getPayloadClient()
-    const result = await payload.find({
-      collection: 'events',
-      where: { slug: { equals: slug }, published: { equals: true } },
-      limit: 1,
-      depth: 1,
-      overrideAccess: false,
-    })
-    return (result.docs[0] as AfrsEvent | undefined) ?? null
-  },
-)
+async function queryPublishedEventBySlug(slug: string) {
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: 'events',
+    where: { slug: { equals: slug }, published: { equals: true } },
+    limit: 1,
+    depth: 1,
+    overrideAccess: false,
+  })
+  return (result.docs[0] as AfrsEvent | undefined) ?? null
+}
 
 /**
- * The event for an event page, its /register page and their metadata. Cached, so the
- * hourly page refresh (dates decide "registration open") does not query the database;
+ * The event for an event page, its /register page and their metadata. Cached across
+ * requests and tagged with THIS event only, so saving one event refreshes just its own
+ * pages (event types and files still refresh all of them via paths / the 'cms' tag).
+ * Registration state is re-checked in the browser, so no timed rebuild is needed.
  * React cache dedupes within one render.
  */
-export const findPublishedEventBySlug = cache((slug: string) => queryPublishedEventBySlug(slug))
+export const findPublishedEventBySlug = cache((slug: string) =>
+  cachedQuery('published-event-by-slug', [eventCacheTag(slug)], queryPublishedEventBySlug)(slug),
+)
 
 /**
  * Share/SEO metadata for an event URL. Used by both the event page and its /register

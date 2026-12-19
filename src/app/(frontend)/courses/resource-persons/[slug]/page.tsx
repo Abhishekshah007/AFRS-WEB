@@ -11,6 +11,21 @@ import { breadcrumbList, resourcePersonSchema, withContext } from '@/lib/seo/sch
 
 import { CoursesPageContent } from '../../CoursesPageContent'
 
+/**
+ * Rebuilt when related content is saved (tags / paths), plus once a day as a safety net
+ * for date-based content and the visitor counter. It used to rebuild every few minutes,
+ * which drove most of the ISR writes and database wake-ups.
+ */
+export const revalidate = 86400
+
+/**
+ * Build each profile on its first visit and keep it cached (refreshed on resource-person,
+ * programme or event saves). Without this, every profile view rendered on the server.
+ */
+export async function generateStaticParams() {
+  return []
+}
+
 type Props = {
   params: Promise<{ slug: string }>
 }

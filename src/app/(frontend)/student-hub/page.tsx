@@ -8,6 +8,13 @@ import type { SiteSetting } from '@/payload-types'
 import { buildPageMetadata } from '@/lib/seo/metadata'
 import type { Metadata } from 'next'
 
+/**
+ * Rebuilt when related content is saved (tags / paths), plus once a day as a safety net
+ * for date-based content and the visitor counter. It used to rebuild every few minutes,
+ * which drove most of the ISR writes and database wake-ups.
+ */
+export const revalidate = 86400
+
 export const metadata: Metadata = buildPageMetadata({
   title: 'Forensic Science Student Resources',
   description:

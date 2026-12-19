@@ -12,10 +12,11 @@ import { buildPageMetadata } from '@/lib/seo/metadata'
 import { breadcrumbList, faqPage, withContext } from '@/lib/seo/schema'
 
 /**
- * Rebuild at most hourly: this page depends on today's date (upcoming / registration
- * open / finished). Its data is cached, so a rebuild normally does not touch the database.
+ * No timed rebuild: the page refreshes when an exam page, event or gallery album is saved,
+ * and the browser hides batches that finished since (ExamPrepPageView). A daily rebuild is
+ * kept only as a safety net for the date-dependent Register link.
  */
-export const revalidate = 3600
+export const revalidate = 86400
 
 type Props = { params: Promise<{ exam: string }> }
 

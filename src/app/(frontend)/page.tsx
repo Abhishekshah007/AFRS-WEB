@@ -34,10 +34,11 @@ import {
 } from '@/components/home/sections'
 
 /**
- * Rebuild at most hourly: this page depends on today's date (upcoming / registration
- * open / finished). Its data is cached, so a rebuild normally does not touch the database.
+ * Rebuilt when related content is saved (tags / paths), plus once a day as a safety net
+ * for date-based content and the visitor counter. It used to rebuild every few minutes,
+ * which drove most of the ISR writes and database wake-ups.
  */
-export const revalidate = 3600
+export const revalidate = 86400
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'Forensic Science Education, Training & Services',

@@ -73,7 +73,9 @@ const loadArticlesListing = unstable_cache(
     ])
   },
   ['articles-listing-v1'],
-  { tags: [SITE_CACHE_TAGS.articles], revalidate: 3600 },
+  // No timer: article and article-category saves clear this tag. (It used to re-query
+  // hourly per page/topic/search combination, waking the database for bot traffic.)
+  { tags: [SITE_CACHE_TAGS.articles], revalidate: false },
 )
 
 type Props = {

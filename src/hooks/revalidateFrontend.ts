@@ -42,37 +42,14 @@ export const revalidateCollectionAfterChange: CollectionAfterChangeHook = ({
   if (SKIP_COLLECTIONS.has(collection.slug)) return doc
   if (isInertMediaWrite(collection.slug, operation, doc as Record<string, unknown>)) return doc
 
-  const plan = revalidatePlanForCollection(collection.slug, doc as Record<string, unknown>)
+  // One deduplicated plan; on a slug change it covers both the old and the new URL.
+  const plan = revalidatePlanForCollection(
+    collection.slug,
+    doc as Record<string, unknown>,
+    operation === 'update' ? (previousDoc as Record<string, unknown> | undefined) : undefined,
+  )
   if (plan) {
     applyRevalidatePlan(plan, { scope: `revalidate:${collection.slug}:change` })
-  }
-
-  if (collection.slug === 'services' && previousDoc) {
-    const previousSlug = (previousDoc as { slug?: string }).slug
-    const currentSlug = (doc as { slug?: string }).slug
-    if (previousSlug && previousSlug !== currentSlug) {
-      applyRevalidatePlan(
-        {
-          paths: [`/services/${previousSlug}`, `/services/${currentSlug}`].filter(Boolean),
-          tags: plan?.tags ?? [],
-        },
-        { scope: 'revalidate:services:slug-change' },
-      )
-    }
-  }
-
-  if (collection.slug === 'events' && previousDoc) {
-    const previousSlug = (previousDoc as { slug?: string }).slug
-    const currentSlug = (doc as { slug?: string }).slug
-    if (previousSlug && previousSlug !== currentSlug) {
-      applyRevalidatePlan(
-        {
-          paths: [`/events/${previousSlug}`],
-          tags: plan?.tags ?? [],
-        },
-        { scope: 'revalidate:events:slug-change' },
-      )
-    }
   }
 
   return doc

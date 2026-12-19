@@ -15,7 +15,10 @@ export function normalizeDynamicField(field: DynamicFormField, index: number): D
     name,
   }
 
-  if (field.fieldType === 'select' && isStudyOrJobStatusField(enriched)) {
+  // "Current Study / Job Status" always offers the standard choices (Other → specify),
+  // also when an editor created it as a short text box instead of a dropdown.
+  if ((field.fieldType === 'select' || field.fieldType === 'text') && isStudyOrJobStatusField(enriched)) {
+    enriched.fieldType = 'select'
     enriched.options = STUDY_JOB_STATUS_OPTIONS
   }
 

@@ -3,6 +3,9 @@ import { defaultArticleCategoryLabel } from '@/lib/taxonomy'
 
 export const runtime = 'nodejs'
 
+/** Browser: 1 day. CDN: 1 year (cleared on each deployment), then serve stale while refreshing. */
+const OG_CACHE_CONTROL ='public, max-age=86400, s-maxage=31536000, stale-while-revalidate=86400'
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const title = searchParams.get('title')?.trim().slice(0, 180) || 'Forensic Research & Insights'
@@ -74,6 +77,14 @@ export async function GET(request: Request) {
         </div>
       </div>
     ),
-    { width: 1200, height: 630 },
+    {
+      width: 1200,
+      height: 630,
+      // The image depends only on the query (title + category) and this code, so cache it
+      // at Vercel's CDN (scoped to the deployment: a redeploy serves the new design) and in
+      // browsers. Next's default is `max-age=0, must-revalidate`, which re-rendered the
+      // image on a function for every crawler fetch and every article-card view.
+      headers: { 'Cache-Control': OG_CACHE_CONTROL },
+    },
   )
 }

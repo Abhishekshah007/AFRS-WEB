@@ -2,6 +2,7 @@ import { randomUUID, createHash } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { getPayloadClient } from '@/lib/payload'
 import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/security/rateLimit'
+import { isAutomatedUserAgent } from '@/lib/site/isAutomatedClient'
 
 const VISITOR_COOKIE = 'afrs_visitor'
 const VISITOR_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
@@ -28,6 +29,13 @@ export async function POST(request: Request) {
         { status: 403 },
       )
     }
+  }
+
+  // Crawlers and scripted clients are not visitors: answer before touching the database.
+  // (Crawlers that run JavaScript used to create a new "visitor" row on every render,
+  // round the clock, keeping the Neon compute awake.) 204 tells the page to stop trying.
+  if (isAutomatedUserAgent(request.headers.get('user-agent'))) {
+    return new Response(null, { status: 204 })
   }
 
   const rate = checkRateLimit(

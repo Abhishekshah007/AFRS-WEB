@@ -1,4 +1,9 @@
-import { isEventOngoing, isEventUpcoming } from '@/components/programmes/mapEvent'
+import {
+  eventSchedule,
+  isEventOngoing,
+  isEventUpcoming,
+  type EventSchedule,
+} from '@/lib/events/schedule'
 import { formatEventDate, isSafeHref, resolveMediaUrlOptional } from '@/lib/cms'
 import { isEventRegistrationOpen } from '@/lib/registration/isEventRegistrationOpen'
 import { resolveEventSlug } from '@/lib/utils/slugify'
@@ -30,9 +35,32 @@ export type HomePopupEvent = {
   href: string
   ctaLabel: 'Apply' | 'View event'
   updatedAt: string
+  /** Event slug + dates, so the browser can re-check the slide on a cached home page. */
+  slug?: string
+  schedule?: EventSchedule
 }
 
 export type HomePopupSlide = HomePopupPoster | HomePopupEvent
+
+/**
+ * Re-applies the date rules in the browser: the home page is cached (rebuilt daily or on
+ * a save), so an event may have started, closed or finished since. Finished events drop
+ * out; closed ones switch from "Apply" to "View event" — the same rules as eventSlide().
+ */
+export function refreshHomePopupSlides(slides: HomePopupSlide[], now: Date): HomePopupSlide[] {
+  return slides.flatMap((slide) => {
+    if (slide.kind !== 'event' || !slide.schedule || !slide.slug) return [slide]
+    if (!isEventUpcoming(slide.schedule, now) && !isEventOngoing(slide.schedule, now)) return []
+    const open = isEventRegistrationOpen(slide.schedule, now)
+    return [
+      {
+        ...slide,
+        href: open ? `/events/${slide.slug}/register` : `/events/${slide.slug}`,
+        ctaLabel: open ? 'Apply' : 'View event',
+      },
+    ]
+  })
+}
 
 type DatedEvent = {
   id?: number | null
@@ -105,6 +133,8 @@ function eventSlide(evt: AfrsEvent, now: Date): HomePopupEvent | null {
     href: registrationOpen ? `/events/${slug}/register` : `/events/${slug}`,
     ctaLabel: registrationOpen ? 'Apply' : 'View event',
     updatedAt: evt.updatedAt,
+    slug,
+    schedule: eventSchedule(evt),
   }
 }
 

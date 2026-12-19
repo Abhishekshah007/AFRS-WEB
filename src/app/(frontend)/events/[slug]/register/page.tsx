@@ -9,6 +9,8 @@ import type { DynamicFormSection } from '@/lib/forms/dynamicFormTypes'
 import { normalizeDynamicSections } from '@/lib/registration/normalizeDynamicSections'
 import { categoriesToFeeTiers, resolveRegistrationConfig } from '@/lib/registration/resolveConfig'
 import { EventRegistrationFlow } from '@/components/events/EventRegistrationFlow'
+import { EventRegistrationGate } from '@/components/events/EventRegistrationGate'
+import { eventSchedule } from '@/lib/events/schedule'
 import { resolveEventSlug } from '@/lib/utils/slugify'
 import { DEFAULT_REGISTRATION_SECTIONS } from '@/fields/dynamicFormSections'
 import type { Media, RegistrationForm } from '@/payload-types'
@@ -16,13 +18,16 @@ import type { Metadata } from 'next'
 import { isEventRegistrationOpen } from '@/lib/registration/isEventRegistrationOpen'
 import { eventShareMetadata, findPublishedEventBySlug } from '@/lib/seo/eventMetadata'
 
-/**
- * Rebuild at most hourly: this page depends on today's date (upcoming / registration
- * open / finished). Its data is cached, so a rebuild normally does not touch the database.
- */
-export const revalidate = 3600
-
 type Props = { params: Promise<{ slug: string }> }
+
+/**
+ * Build each registration page on its first visit and keep it cached until the event is
+ * edited. Without this (no generateStaticParams), Next rendered the page on EVERY request.
+ * The browser re-checks whether registration is still open (EventRegistrationGate).
+ */
+export async function generateStaticParams() {
+  return []
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
@@ -85,6 +90,7 @@ export default async function EventRegisterPage({ params }: Props) {
   })
 
   return (
+    <EventRegistrationGate schedule={eventSchedule(evt)} eventSlug={eventSlug} eventTitle={evt.title}>
     <EventRegistrationFlow
       config={config}
       customSections={customSections}
@@ -103,5 +109,6 @@ export default async function EventRegisterPage({ params }: Props) {
         categories: feeTiers,
       }}
     />
+    </EventRegistrationGate>
   )
 }

@@ -15,15 +15,11 @@ import { eventShareMetadata, findPublishedEventBySlug } from '@/lib/seo/eventMet
 import { resolveEventType } from '@/lib/taxonomy'
 import { categoriesToFeeTiers, formatFeeAmount } from '@/lib/registration/resolveConfig'
 import { isEventRegistrationOpen } from '@/lib/registration/isEventRegistrationOpen'
+import { eventSchedule } from '@/lib/events/schedule'
+import { EventRegisterCta } from '@/components/events/EventRegisterCta'
 import type { Metadata } from 'next'
 
 import { FALLBACK_BANNER_IMAGE } from '@/lib/constants/assets'
-
-/**
- * Rebuild at most hourly: this page depends on today's date (upcoming / registration
- * open / finished). Its data is cached, so a rebuild normally does not touch the database.
- */
-export const revalidate = 3600
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -211,18 +207,11 @@ export default async function EventDetailPage({ params }: Props) {
               </p>
             )}
 
-            {isEventRegistrationOpen(evt) ? (
-              <Link
-                href={`/events/${evt.slug}/register`}
-                className="block w-full text-center h-12 leading-[48px] rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition"
-              >
-                Register Now →
-              </Link>
-            ) : (
-              <div className="block w-full text-center h-12 leading-[48px] rounded-xl bg-slate-100 text-slate-400 text-sm font-bold cursor-not-allowed">
-                Registration Closed
-              </div>
-            )}
+            <EventRegisterCta
+              slug={evt.slug ?? slug}
+              schedule={eventSchedule(evt)}
+              initiallyOpen={isEventRegistrationOpen(evt)}
+            />
           </div>
 
           <div className="rounded-3xl border border-slate-100 bg-slate-50 p-6">
