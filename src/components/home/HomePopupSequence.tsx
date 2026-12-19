@@ -2,11 +2,21 @@
 
 import { X } from 'lucide-react'
 import Image from 'next/image'
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { createPortal } from 'react-dom'
 
+import { useClientNow } from '@/lib/events/useClientNow'
 import {
   HOME_POPUP_STORAGE_KEY,
+  refreshHomePopupSlides,
   type HomePopupSlide,
 } from '@/lib/popups/homePopupQueue'
 
@@ -43,7 +53,13 @@ function dismissPopup(fingerprint: string) {
   dismissalListeners.forEach((listener) => listener())
 }
 
-export function HomePopupSequence({ slides, fingerprint }: HomePopupSequenceProps) {
+export function HomePopupSequence({ slides: builtSlides, fingerprint }: HomePopupSequenceProps) {
+  // Nothing shows before mount anyway; once mounted, re-check event slides against today.
+  const now = useClientNow()
+  const slides = useMemo(
+    () => (now ? refreshHomePopupSlides(builtSlides, now) : []),
+    [builtSlides, now],
+  )
   const dismissed = useSyncExternalStore(
     subscribeToDismissal,
     () => popupIsDismissed(fingerprint),

@@ -1,8 +1,18 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import type { ExamPrepPage, Event as AfrsEvent } from '@/payload-types'
 
 vi.mock('@/lib/payload', () => ({ getPayloadClient: vi.fn() }))
+
+// The fixtures below use fixed dates (batch starting 10 Dec 2026); pin "today" so the
+// registration-open checks don't start failing once that date passes.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-28T08:00:00.000Z'))
+})
+afterAll(() => {
+  vi.useRealTimers()
+})
 
 const { activeBatches, BUILT_IN_EXAMS, resolveRegistrationLink } = await import(
   '@/lib/queries/exam-prep-pages'
@@ -118,5 +128,16 @@ describe('Current Study/Job Status options', () => {
       0,
     )
     expect(field.options).toBe(STUDY_JOB_STATUS_OPTIONS)
+  })
+
+  it('turns a study/job question created as a text box into the dropdown', () => {
+    const field = normalizeDynamicField(
+      { name: 'currentStudyJobStatus', label: 'Current Study/Job Status', fieldType: 'text' },
+      0,
+    )
+    expect(field).toMatchObject({ fieldType: 'select', options: STUDY_JOB_STATUS_OPTIONS })
+    // Other questions keep their type.
+    const other = normalizeDynamicField({ name: 'college', label: 'College Name', fieldType: 'text' }, 1)
+    expect(other.fieldType).toBe('text')
   })
 })

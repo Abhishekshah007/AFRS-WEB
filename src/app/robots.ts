@@ -7,7 +7,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
+        // Article share images live under /api/; X (Twitter) and LinkedIn honour robots.txt
+        // for preview images, so they must stay fetchable. (Longest match wins over /api/.)
+        allow: ['/', '/api/og/'],
         disallow: [
           '/admin',
           '/admin/',
@@ -16,6 +18,10 @@ export default function robots(): MetadataRoute.Robots {
           '/courses/register',
           '/courses/register/',
           '/events/*/register',
+          // Filter / sort / pagination variants (?type=, ?category=, ?topic=&page=…) all point
+          // their canonical URL at the base page and each one is a server render. Every
+          // article, event and service is in the sitemap, so nothing becomes undiscoverable.
+          '/*?',
         ],
       },
     ],

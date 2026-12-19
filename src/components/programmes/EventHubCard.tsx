@@ -3,6 +3,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'motion/react'
+import { isEventRegistrationOpen } from '@/lib/events/schedule'
+import { useClientNow } from '@/lib/events/useClientNow'
 import type { HubEventCard } from '@/components/programmes/types'
 import { eventVisualClass } from '@/components/programmes/content'
 import {
@@ -56,7 +58,12 @@ export function EventHubCard({
 }: EventHubCardProps) {
   const typeClass = eventTypeBadgeClass[event.eventType] ?? 'bg-slate-600 text-white'
   const natureClass = eventNatureBadgeClass[event.eventNature]
-  const registrationOpen = event.registrationOpen !== false
+  // Re-check against today in the browser: the page itself may be cached for days.
+  const now = useClientNow()
+  const registrationOpen =
+    now && event.schedule
+      ? isEventRegistrationOpen(event.schedule, now)
+      : event.registrationOpen !== false
   const isDetailsCta = ctaDestination === 'details'
   const ctaHref = isDetailsCta
     ? `/events/${event.slug}`

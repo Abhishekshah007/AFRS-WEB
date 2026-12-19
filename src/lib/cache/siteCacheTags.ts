@@ -14,4 +14,15 @@ export const SITE_CACHE_TAGS = {
   search: 'cms:search',
 } as const
 
-export type SiteCacheTag = (typeof SITE_CACHE_TAGS)[keyof typeof SITE_CACHE_TAGS]
+/** Tag for one event's own pages (event page + registration page). */
+export type EventCacheTag = `cms:event:${string}`
+
+export type SiteCacheTag = (typeof SITE_CACHE_TAGS)[keyof typeof SITE_CACHE_TAGS] | EventCacheTag
+
+/**
+ * Saving one event refreshes only that event's page and registration page (plus the
+ * shared lists via SITE_CACHE_TAGS.events), instead of every event page on the site.
+ */
+export function eventCacheTag(slug: string): EventCacheTag {
+  return `cms:event:${slug.trim()}`
+}

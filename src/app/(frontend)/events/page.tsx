@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { SITE_CACHE_TAGS } from '@/lib/cache/siteCacheTags'
-import { cachedQuery } from '@/lib/cache/withSiteCache'
+import { cachedQuery, utcDayKey } from '@/lib/cache/withSiteCache'
 import { getPayloadClient } from '@/lib/payload'
 import { fetchActiveEvents } from '@/lib/queries/events'
 import { formatEventDate } from '@/lib/cms'
@@ -30,12 +30,13 @@ type Props = {
 
 /**
  * Events for one type filter. This page reads ?type= so it renders per request; the
- * queries are cached until an event is saved, and hourly because "past" depends on today.
+ * queries are cached until an event is saved, and per UTC day because "past" depends on
+ * today (keyed by date instead of an hourly timer: at most one database read a day).
  */
 const loadEventsListing = cachedQuery(
   'events-page-listing',
   [SITE_CACHE_TAGS.events],
-  async (activeType: string | null) => {
+  async (activeType: string | null, _day: string) => {
     const payload = await getPayloadClient()
     const typeFilter = activeType ? [{ 'eventType.slug': { equals: activeType } }] : []
     const [upcoming, past, usedTypes] = await Promise.all([
@@ -72,7 +73,6 @@ const loadEventsListing = cachedQuery(
         .filter((slug): slug is string => Boolean(slug)),
     }
   },
-  { revalidate: 3600 },
 )
 
 export default async function EventsPage({ searchParams }: Props) {
@@ -81,7 +81,7 @@ export default async function EventsPage({ searchParams }: Props) {
   const activeType = eventTypes.find((item) => item.slug === type)?.slug
 
   const [{ upcoming, past, usedTypeSlugs: usedTypes }, galleryItems] = await Promise.all([
-    loadEventsListing(activeType ?? null),
+    loadEventsListing(activeType ?? null, utcDayKey()),
     getGalleryForPage('events'),
   ])
   const usedTypeSlugs = new Set(usedTypes)

@@ -1,3 +1,5 @@
+import type { EventSchedule } from '@/lib/events/schedule'
+
 export type EducationProgramme = {
   id: string
   icon: string
@@ -30,7 +32,10 @@ export type HubEventCard = {
   visualIcon: string
   /** CMS event poster/banner — shown with object-contain so full artwork is visible. */
   bannerUrl?: string
+  /** Registration state when the page was built; `schedule` lets the browser re-check it. */
   registrationOpen?: boolean | null
+  /** Event dates (CMS events only), so cached pages show the current state. */
+  schedule?: EventSchedule
 }
 
 export type ResourcePerson = {

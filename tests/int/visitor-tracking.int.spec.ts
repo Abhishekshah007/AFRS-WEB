@@ -28,6 +28,10 @@ vi.mock('@/lib/payload', () => ({ getPayloadClient }))
 
 import { POST } from '@/app/(frontend)/api/visitors/track/route'
 
+// Real browsers always send a user agent; requests without one are treated as automated.
+const BROWSER_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+
 describe('unique visitor tracking endpoint', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -36,7 +40,10 @@ describe('unique visitor tracking endpoint', () => {
 
   it('counts a new anonymous browser once and reuses its cookie', async () => {
     const firstResponse = await POST(
-      new Request('https://afrs.test/api/visitors/track', { method: 'POST' }),
+      new Request('https://afrs.test/api/visitors/track', {
+        method: 'POST',
+        headers: { 'user-agent': BROWSER_UA },
+      }),
     )
     const firstBody = await firstResponse.json()
     const setCookie = firstResponse.headers.get('set-cookie')
@@ -48,7 +55,7 @@ describe('unique visitor tracking endpoint', () => {
     const secondResponse = await POST(
       new Request('https://afrs.test/api/visitors/track', {
         method: 'POST',
-        headers: { cookie },
+        headers: { cookie: cookie ?? '', 'user-agent': BROWSER_UA },
       }),
     )
 

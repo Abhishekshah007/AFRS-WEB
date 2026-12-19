@@ -122,5 +122,6 @@ export const searchSiteContent = unstable_cache(searchSiteContentUncached, ['sit
     SITE_CACHE_TAGS.events,
     SITE_CACHE_TAGS.services,
   ],
-  revalidate: 3600,
+  // Content saves clear the tags above; the daily timer is only a safety net.
+  revalidate: 86400,
 })
