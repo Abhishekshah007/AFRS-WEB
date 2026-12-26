@@ -26,6 +26,7 @@ Copy `.env.example` to `.env` locally. In production, set the same keys in **Ver
 
 | Variable | Purpose |
 |----------|---------|
+| `SUBMISSION_EMAIL_ALERTS` | `off` stops staff emails for forms and registrations; student confirmations and chatbot requests are still sent |
 | `SITE_NOTIFY_EMAIL` | Fallback notify address if `SUBMISSION_NOTIFY_EMAIL` is unset |
 | `GROQ_API_KEY` or `GEMINI_API_KEY` | Powers the site chatbot (at least one required for chat) |
 | `CLOUDINARY_MEDIA_PREFIX` | Cloudinary folder prefix (default: `afrs/payload/media`) — keep stable after go-live |

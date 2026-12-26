@@ -5,7 +5,7 @@ import {
   prioritizeActiveScheduledProgrammes,
 } from '@/components/programmes/catalog'
 import { buildPageMetadata } from '@/lib/seo/metadata'
-import { clipMeta } from '@/lib/seo/site'
+import { programmeSearchDescription, programmeSearchTitle } from '@/lib/seo/searchTitles'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
@@ -30,8 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cat = await getTrainingCategory(category)
   if (!cat) return { title: 'Training not found', robots: { index: false, follow: false } }
   return buildPageMetadata({
-    title: cat.title,
-    description: clipMeta(cat.summary, 160),
+    title: programmeSearchTitle(cat.title),
+    description: programmeSearchDescription(cat),
     path: `/courses/training/${cat.slug}`,
   })
 }

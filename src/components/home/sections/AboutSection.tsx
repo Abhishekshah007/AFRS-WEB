@@ -41,6 +41,7 @@ export function AboutSection({ sectionText }: { sectionText: SectionText }) {
                   alt="AFRS laboratory"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
                 />
               </div>
             </div>

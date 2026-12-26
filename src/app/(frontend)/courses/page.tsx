@@ -11,9 +11,9 @@ import { CoursesPageContent } from './CoursesPageContent'
 export const revalidate = 86400
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Forensic Science Courses, Training & Internships',
+  title: 'Online Forensic Science Courses & Internships in India',
   description:
-    'Explore AFRS forensic science courses, AFSL laboratory training and internships, and upcoming workshops for students and professionals.',
+    'Online forensic science courses, internships and workshops for students across India, plus lab-based training at the AFSL laboratory in Indore.',
   path: '/courses',
 })
 

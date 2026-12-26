@@ -28,42 +28,44 @@ function startOfDay(date: Date): Date {
   return d
 }
 
-type DatedEvent = Pick<EventSchedule, 'startDate' | 'endDate' | 'scheduleStatus'>
-
-export function isEventUpcoming(evt: DatedEvent, now = new Date()): boolean {
-  if (evt.scheduleStatus && evt.scheduleStatus !== 'automatic') {
-    return evt.scheduleStatus === 'upcoming'
-  }
-  return startOfDay(new Date(evt.startDate)) > startOfDay(now)
+/** Past its end date, or a week past its start when no end date is set. */
+function isPastByDate(evt: EventSchedule, now: Date): boolean {
+  const end = startOfDay(new Date(evt.endDate || evt.startDate))
+  if (!evt.endDate) end.setUTCDate(end.getUTCDate() + 7)
+  return end < startOfDay(now)
 }
 
-export function isEventOngoing(evt: DatedEvent, now = new Date()): boolean {
-  if (evt.scheduleStatus && evt.scheduleStatus !== 'automatic') {
-    return evt.scheduleStatus === 'ongoing'
+/*
+ * Every event is in exactly one state:
+ *   Completed  finished by date, or marked Completed
+ *   Upcoming   not started, and people can still register
+ *   Ongoing    everything else: running now, or registration has closed
+ *
+ * A manual "Ongoing" or "Completed" always wins. A manual "Upcoming" only holds while
+ * registration is open: it used to win forever, so closed and even finished events stayed
+ * under Upcoming until someone changed the setting by hand.
+ */
+
+export function isEventCompleted(evt: EventSchedule, now = new Date()): boolean {
+  if (evt.scheduleStatus === 'completed') return true
+  if (evt.scheduleStatus === 'ongoing') return false
+  // Marked Upcoming with no end date: still upcoming for as long as people can register.
+  if (evt.scheduleStatus === 'upcoming' && !evt.endDate && isEventRegistrationOpen(evt, now)) {
+    return false
   }
-
-  const today = startOfDay(now)
-  const start = startOfDay(new Date(evt.startDate))
-  if (start > today) return false
-
-  if (evt.endDate) return startOfDay(new Date(evt.endDate)) >= today
-
-  const fallbackEnd = new Date(start)
-  fallbackEnd.setUTCDate(fallbackEnd.getUTCDate() + 7)
-  return today <= fallbackEnd
+  return isPastByDate(evt, now)
 }
 
-export function isEventCompleted(evt: DatedEvent, now = new Date()): boolean {
-  if (evt.scheduleStatus && evt.scheduleStatus !== 'automatic') {
-    return evt.scheduleStatus === 'completed'
-  }
+export function isEventUpcoming(evt: EventSchedule, now = new Date()): boolean {
+  if (evt.scheduleStatus === 'ongoing' || isEventCompleted(evt, now)) return false
+  if (!isEventRegistrationOpen(evt, now)) return false
+  return (
+    evt.scheduleStatus === 'upcoming' || startOfDay(new Date(evt.startDate)) > startOfDay(now)
+  )
+}
 
-  const today = startOfDay(now)
-  if (evt.endDate) return startOfDay(new Date(evt.endDate)) < today
-
-  const fallbackEnd = startOfDay(new Date(evt.startDate))
-  fallbackEnd.setUTCDate(fallbackEnd.getUTCDate() + 7)
-  return fallbackEnd < today
+export function isEventOngoing(evt: EventSchedule, now = new Date()): boolean {
+  return !isEventCompleted(evt, now) && !isEventUpcoming(evt, now)
 }
 
 export { isEventRegistrationOpen }

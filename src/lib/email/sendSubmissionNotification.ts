@@ -46,6 +46,10 @@ export async function sendSubmissionNotification({
   rows: Array<{ label: string; value?: string | null }>
   adminUrl?: string
 }): Promise<void> {
+  // Staff who work from the admin panel can turn these alerts off. Emails to students and
+  // chatbot requests (which exist only as email) are sent elsewhere and are not affected.
+  if (process.env.SUBMISSION_EMAIL_ALERTS?.trim().toLowerCase() === 'off') return
+
   const apiKey = process.env.RESEND_API_KEY
   const to = process.env.SUBMISSION_NOTIFY_EMAIL || process.env.SITE_NOTIFY_EMAIL
   const from = process.env.RESEND_FROM_EMAIL || 'AFRS Notifications <onboarding@resend.dev>'

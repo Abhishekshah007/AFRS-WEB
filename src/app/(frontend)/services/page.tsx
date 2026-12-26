@@ -12,9 +12,9 @@ import type { Metadata } from 'next'
 export const revalidate = 86400
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Forensic Services & Laboratory',
+  title: 'Forensic Services & Laboratory in India',
   description:
-    'AFSL forensic laboratory services including crime scene investigation, fingerprint examination, questioned documents, digital forensics and expert consultancy.',
+    'Forensic laboratory services across India from AFSL, Indore: fingerprint, handwriting and document, digital, audio-video examination and expert opinion.',
   path: '/services',
 })
 

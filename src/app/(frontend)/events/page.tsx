@@ -1,10 +1,7 @@
 import Link from 'next/link'
-import { SITE_CACHE_TAGS } from '@/lib/cache/siteCacheTags'
-import { cachedQuery, utcDayKey } from '@/lib/cache/withSiteCache'
-import { getPayloadClient } from '@/lib/payload'
-import { fetchActiveEvents } from '@/lib/queries/events'
+import { isEventCompleted, isEventOngoing, isEventUpcoming } from '@/lib/events/schedule'
+import { eventMatchesFilter, loadPublishedEvents } from '@/lib/programmeEvents'
 import { formatEventDate } from '@/lib/cms'
-import type { Event as AfrsEvent } from '@/payload-types'
 import { AnimateOnScroll } from '@/components/ui/AnimateOnScroll'
 import { PageHero } from '@/components/marketing/PageHero'
 import { buildPageMetadata } from '@/lib/seo/metadata'
@@ -28,60 +25,41 @@ type Props = {
   searchParams: Promise<{ type?: string }>
 }
 
+const PAST_EVENTS_SHOWN = 3
+
 /**
- * Events for one type filter. This page reads ?type= so it renders per request; the
- * queries are cached until an event is saved, and per UTC day because "past" depends on
- * today (keyed by date instead of an hourly timer: at most one database read a day).
+ * Events for one type filter, split with the same rules as /courses and the home page.
+ * This page reads ?type= so it renders per request; the event list itself is cached until
+ * an event is saved, and only the date checks run each time.
  */
-const loadEventsListing = cachedQuery(
-  'events-page-listing',
-  [SITE_CACHE_TAGS.events],
-  async (activeType: string | null, _day: string) => {
-    const payload = await getPayloadClient()
-    const typeFilter = activeType ? [{ 'eventType.slug': { equals: activeType } }] : []
-    const [upcoming, past, usedTypes] = await Promise.all([
-      fetchActiveEvents(payload, { limit: 9, depth: 1, eventType: activeType ?? undefined }),
-      payload.find({
-        collection: 'events',
-        where: {
-          and: [
-            { published: { equals: true } },
-            { startDate: { less_than: new Date().toISOString() } },
-            ...typeFilter,
-          ],
-        },
-        sort: '-startDate',
-        limit: 3,
-        depth: 1,
-        overrideAccess: false,
-      }),
-      // Only offer filter tabs for event types that published events actually use.
-      payload.find({
-        collection: 'events',
-        where: { published: { equals: true } },
-        limit: 500,
-        depth: 1,
-        select: { eventType: true },
-        overrideAccess: false,
-      }),
-    ])
-    return {
-      upcoming: upcoming.docs as AfrsEvent[],
-      past: past.docs as AfrsEvent[],
-      usedTypeSlugs: (usedTypes.docs as AfrsEvent[])
-        .map((evt) => resolveEventType(evt.eventType)?.slug)
-        .filter((slug): slug is string => Boolean(slug)),
-    }
-  },
-)
+async function loadEventsListing(activeType: string | undefined) {
+  const now = new Date()
+  const all = await loadPublishedEvents()
+  const events = all.filter((evt) =>
+    eventMatchesFilter(evt, { types: activeType ? [activeType] : [] }),
+  )
+  return {
+    upcoming: events.filter((evt) => isEventUpcoming(evt, now)),
+    ongoing: events.filter((evt) => isEventOngoing(evt, now)),
+    // Newest finished events first (the list is sorted by start date).
+    past: events
+      .filter((evt) => isEventCompleted(evt, now))
+      .reverse()
+      .slice(0, PAST_EVENTS_SHOWN),
+    // Only offer filter tabs for event types that published events actually use.
+    usedTypeSlugs: all
+      .map((evt) => resolveEventType(evt.eventType)?.slug)
+      .filter((slug): slug is string => Boolean(slug)),
+  }
+}
 
 export default async function EventsPage({ searchParams }: Props) {
   const { type } = await searchParams
   const [eventTypes, copy] = await Promise.all([getEventTypes(), getProgrammePagesCopy()])
   const activeType = eventTypes.find((item) => item.slug === type)?.slug
 
-  const [{ upcoming, past, usedTypeSlugs: usedTypes }, galleryItems] = await Promise.all([
-    loadEventsListing(activeType ?? null, utcDayKey()),
+  const [{ upcoming, ongoing, past, usedTypeSlugs: usedTypes }, galleryItems] = await Promise.all([
+    loadEventsListing(activeType),
     getGalleryForPage('events'),
   ])
   const usedTypeSlugs = new Set(usedTypes)
@@ -148,13 +126,31 @@ export default async function EventsPage({ searchParams }: Props) {
             <AnimateOnScroll stagger>
               <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
                 {upcoming.map((e, index) => (
-                  <EventHubCard key={e.id} event={mapEventToHubCard(e as AfrsEvent, index)} />
+                  <EventHubCard key={e.id} event={mapEventToHubCard(e, index)} />
                 ))}
               </div>
             </AnimateOnScroll>
           )}
         </div>
       </section>
+
+      {/* Ongoing: running now, or registration has closed */}
+      {ongoing.length > 0 && (
+        <section className="pb-16 lg:pb-20 bg-white">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-16">
+            <AnimateOnScroll>
+              <h2 className="text-2xl font-extrabold text-slate-900 mb-10">Ongoing Events</h2>
+            </AnimateOnScroll>
+            <AnimateOnScroll stagger>
+              <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+                {ongoing.map((e, index) => (
+                  <EventHubCard key={e.id} event={mapEventToHubCard(e, index)} />
+                ))}
+              </div>
+            </AnimateOnScroll>
+          </div>
+        </section>
+      )}
 
       {/* Past events */}
       {past.length > 0 && (
@@ -165,8 +161,7 @@ export default async function EventsPage({ searchParams }: Props) {
             </AnimateOnScroll>
             <AnimateOnScroll stagger>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {past.map((e) => {
-                  const evt = e as AfrsEvent
+                {past.map((evt) => {
                   return (
                     <Link
                       key={evt.id}

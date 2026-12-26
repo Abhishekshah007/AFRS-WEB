@@ -116,6 +116,25 @@ export function faqPage(faqs: { q: string; a: string }[]) {
   }
 }
 
+/**
+ * Where an event happens. An online class has no address: Google needs its web page
+ * instead (naming "Google Meet" as a place made it look like an event in a building).
+ */
+export function eventLocation(evt: {
+  slug?: string | null
+  mode?: string | null
+  venue?: string | null
+}) {
+  const online = { '@type': 'VirtualLocation', url: absoluteUrl(`/events/${evt.slug ?? ''}`) }
+  const place = {
+    '@type': 'Place',
+    name: evt.venue || 'AFRS, Indore',
+    address: evt.venue || 'Indore, Madhya Pradesh, India',
+  }
+  if (evt.mode === 'online') return online
+  return evt.mode === 'hybrid' ? [place, online] : place
+}
+
 export function withContext(nodes: Record<string, unknown> | Record<string, unknown>[]) {
   return {
     '@context': 'https://schema.org',

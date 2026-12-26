@@ -1,4 +1,5 @@
 import { isEventCompleted, isEventOngoing, isEventUpcoming } from '@/components/programmes/mapEvent'
+import { isEventRegistrationOpen } from '@/lib/events/schedule'
 import type { Event as AfrsEvent } from '@/payload-types'
 import type { Payload, Where } from 'payload'
 
@@ -22,7 +23,7 @@ export function activeEventsWhere(): Where {
         or: [
           { startDate: { greater_than_equal: weekAgo.toISOString() } },
           { endDate: { greater_than_equal: today } },
-          { scheduleStatus: { not_equals: 'automatic' } },
+          { scheduleStatus: { in: ['upcoming', 'ongoing'] } },
         ],
       },
     ],
@@ -41,7 +42,15 @@ export async function fetchActiveEvents(
     limit = 12,
     depth = 1,
     eventType,
-  }: { limit?: number; depth?: number; /** Event type slug filter. */ eventType?: string } = {},
+    openOnly = false,
+  }: {
+    limit?: number
+    depth?: number
+    /** Event type slug filter. */
+    eventType?: string
+    /** Only events people can still register for (applied before `limit`). */
+    openOnly?: boolean
+  } = {},
 ) {
   const where = activeEventsWhere()
   const result = await payload.find({
@@ -50,12 +59,15 @@ export async function fetchActiveEvents(
       ? { and: [where, { 'eventType.slug': { equals: eventType } }] }
       : where,
     sort: 'startDate',
-    limit: Math.max(limit * 3, 24),
+    // Well above the number of active events: a low cap would drop the newest ones.
+    limit: Math.max(limit * 3, 100),
     depth,
     overrideAccess: false,
   })
 
-  const docs = filterActiveEvents(result.docs as AfrsEvent[]).slice(0, limit)
+  const docs = filterActiveEvents(result.docs as AfrsEvent[])
+    .filter((evt) => !openOnly || isEventRegistrationOpen(evt))
+    .slice(0, limit)
 
   return {
     ...result,

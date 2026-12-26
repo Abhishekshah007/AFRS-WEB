@@ -48,7 +48,7 @@ function buildConsultConfig(service: ServiceDetailData): ConsultSectionConfig {
   return {
     formType: 'serviceConsult',
     heading: 'Consult with an Expert',
-    intro: `Speak with a forensic specialist about ${service.title.toLowerCase()}. We respond to case inquiries within one business day.`,
+    intro: `Speak with a forensic specialist about ${service.title.toLowerCase()}. We take inquiries from across India and respond within one business day.`,
     caseTypes: ['New case', 'Ongoing investigation', 'Expert opinion', 'Training inquiry'],
     submitLabel: 'Send Message',
   }
