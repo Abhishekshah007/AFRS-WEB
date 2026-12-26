@@ -177,9 +177,11 @@ function LeaderCard({
         onClick={() => onOpen(leader)}
         className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[var(--about-primary)]"
       />
-      <div className="grid h-full grid-cols-[96px_1fr] sm:grid-cols-[140px_1fr] md:grid-cols-[160px_1fr]">
+      {/* Phones: photo stacked on top in a 4:3 frame (a 96px side column
+          became a thin strip as tall as the text). sm+: photo column. */}
+      <div className="grid h-full grid-cols-1 sm:grid-cols-[160px_1fr] md:grid-cols-[200px_1fr]">
         {/* ── Photo panel ── */}
-        <div className="relative min-h-[200px] overflow-hidden bg-slate-900 sm:min-h-[240px] md:min-h-[260px]">
+        <div className="relative aspect-[4/3] overflow-hidden bg-slate-900 sm:aspect-auto sm:min-h-[240px] md:min-h-[260px]">
           {/* Brand accent bar */}
           <div className="absolute inset-y-0 left-0 z-10 w-[3px] bg-[var(--about-primary)]" />
 
@@ -188,7 +190,8 @@ function LeaderCard({
               src={leader.photoUrl}
               alt={leader.name}
               fill
-              className="object-cover opacity-85"
+              sizes="(max-width: 640px) 100vw, 200px"
+              className="object-cover object-top opacity-85"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-4xl font-bold text-slate-500">

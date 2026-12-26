@@ -1,3 +1,4 @@
+import { COURSES_IN_INDIA_PATH, SERVICES_IN_INDIA_PATH } from '@/lib/seo/searchTitles'
 import { SITE_CACHE_TAGS, eventCacheTag, type SiteCacheTag } from '@/lib/cache/siteCacheTags'
 
 export type RevalidatePlan = {
@@ -34,6 +35,7 @@ function articleDetailPath(slug: unknown): string | undefined {
  */
 const COURSE_PAGES = [
   '/courses',
+  COURSES_IN_INDIA_PATH,
   '/courses/education',
   '/courses/training',
   '/courses/education/[category]',
@@ -63,7 +65,7 @@ export function revalidatePlanForCollection(
     case 'notices':
       return plan(['/', '/notices'], [SITE_CACHE_TAGS.home, SITE_CACHE_TAGS.notices])
     case 'services': {
-      const paths = ['/services', '/sitemap.xml']
+      const paths = ['/services', SERVICES_IN_INDIA_PATH, '/sitemap.xml']
       for (const value of slugsOf(doc, previousDoc)) paths.push(serviceDetailPath(value)!)
       return plan(paths, [SITE_CACHE_TAGS.services, SITE_CACHE_TAGS.search])
     }

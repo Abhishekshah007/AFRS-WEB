@@ -5,6 +5,7 @@ import {
   defaultTrainingCategories,
 } from '@/data/defaults/programmes/catalog'
 import { defaultServicesCatalog } from '@/data/defaults/services-catalog'
+import { COURSES_IN_INDIA_PATH, SERVICES_IN_INDIA_PATH } from '@/lib/seo/searchTitles'
 import { getSiteUrl } from '@/lib/seo/site'
 import { examPrepPath, listExamPrepSlugs } from '@/lib/queries/exam-prep-pages'
 import {
@@ -17,7 +18,9 @@ const STATIC_PATHS = [
   '/',
   '/about',
   '/services',
+  SERVICES_IN_INDIA_PATH,
   '/courses',
+  COURSES_IN_INDIA_PATH,
   '/courses/education',
   '/courses/training',
   '/courses/events',

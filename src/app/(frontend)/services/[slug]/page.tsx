@@ -11,7 +11,8 @@ import type { Media, Service, SiteSetting } from '@/payload-types'
 import { buildPageMetadata } from '@/lib/seo/metadata'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { breadcrumbList, withContext } from '@/lib/seo/schema'
-import { absoluteUrl, clipMeta, getSiteUrl } from '@/lib/seo/site'
+import { serviceSearchDescription, serviceSearchTitle } from '@/lib/seo/searchTitles'
+import { absoluteUrl, getSiteUrl } from '@/lib/seo/site'
 import type { Metadata } from 'next'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -42,10 +43,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
   const srv = result.docs[0] as Service | undefined
   if (!srv) return { title: 'Service not found', robots: { index: false, follow: false } }
-  const description = clipMeta(srv.excerpt || richTextToPlain(srv.content, 160) || srv.title, 160)
   return buildPageMetadata({
-    title: srv.title,
-    description,
+    title: serviceSearchTitle(srv.title),
+    description: serviceSearchDescription(
+      srv.excerpt || richTextToPlain(srv.content, 160) || srv.title,
+    ),
     path: `/services/${srv.slug}`,
   })
 }
@@ -120,7 +122,7 @@ export default async function ServiceDetailPage({ params }: Props) {
             description: service.excerpt,
             url: absoluteUrl(`/services/${srv.slug}`),
             provider: { '@id': `${getSiteUrl()}/#organization` },
-            areaServed: 'India',
+            areaServed: { '@type': 'Country', name: 'India' },
             serviceType: 'Forensic science laboratory service',
           },
         ])}

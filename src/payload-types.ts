@@ -893,7 +893,7 @@ export interface Event {
    */
   registrationCloseDate?: string | null;
   /**
-   * Normally determined by the dates above. Choose a status here to manually override the automatic schedule.
+   * Leave on Automatic: the event moves from Upcoming to Ongoing when registration closes or the event starts, and to the Archive after its end date. Ongoing and Completed stay until you change them. Upcoming applies only while registration is open.
    */
   scheduleStatus?: ('automatic' | 'upcoming' | 'ongoing' | 'completed') | null;
   startTime?: string | null;

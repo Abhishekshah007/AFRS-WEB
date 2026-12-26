@@ -10,7 +10,7 @@ import {
 } from '@/lib/cms'
 import type { Media } from '@/payload-types'
 import { JsonLd } from '@/components/seo/JsonLd'
-import { breadcrumbList, withContext } from '@/lib/seo/schema'
+import { breadcrumbList, eventLocation, withContext } from '@/lib/seo/schema'
 import { eventShareMetadata, findPublishedEventBySlug } from '@/lib/seo/eventMetadata'
 import { resolveEventType } from '@/lib/taxonomy'
 import { categoriesToFeeTiers, formatFeeAmount } from '@/lib/registration/resolveConfig'
@@ -93,11 +93,7 @@ export default async function EventDetailPage({ params }: Props) {
                   : 'https://schema.org/OfflineEventAttendanceMode',
             eventStatus: 'https://schema.org/EventScheduled',
             organizer: { '@type': 'Organization', name: 'AFRS' },
-            location: {
-              '@type': 'Place',
-              name: evt.venue || 'AFRS, Indore',
-              address: evt.venue || 'Indore, Madhya Pradesh, India',
-            },
+            location: eventLocation(evt),
           },
         ])}
       />

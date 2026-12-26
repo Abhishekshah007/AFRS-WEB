@@ -14,6 +14,7 @@ import {
   DEFAULT_SITE_ADDRESS,
 } from '@/data/defaults/siteContact'
 import { isAfslPath } from '@/lib/site/afslPath'
+import { COURSES_IN_INDIA_PATH, SERVICES_IN_INDIA_PATH } from '@/lib/seo/searchTitles'
 
 const AFSL_COLUMNS = [
   {
@@ -171,6 +172,18 @@ export default function Footer({
                 </p>
               )}
             </address>
+            <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-4 text-sm font-semibold text-white">
+              <li>
+                <Link href={SERVICES_IN_INDIA_PATH} className="hover:underline">
+                  Forensic services across India
+                </Link>
+              </li>
+              <li>
+                <Link href={COURSES_IN_INDIA_PATH} className="hover:underline">
+                  Online forensic courses across India
+                </Link>
+              </li>
+            </ul>
           </div>
 
           <div className="rounded-2xl border border-white/10 overflow-hidden min-h-[200px] bg-white/5">

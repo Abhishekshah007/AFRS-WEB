@@ -17,8 +17,11 @@ export function HelpCard({ item, index }: HelpCardProps) {
 
   return (
     <article className="card-pop overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_12px_36px_rgba(15,23,42,0.06)]">
-      <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(108px,0.8fr)] sm:grid-cols-[minmax(0,1.15fr)_minmax(180px,0.85fr)] md:grid-cols-[minmax(0,1.15fr)_minmax(240px,0.85fr)]">
-        <div className="flex flex-col justify-center px-4 py-5 sm:px-8 sm:py-8 lg:px-10">
+      {/* Phones/tablets: photo stacked on top in a fixed-ratio frame (a side
+          column here shrank to a thin strip as tall as the text).
+          Desktop (lg+): copy left, photo right, as before. */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(240px,0.85fr)]">
+        <div className="order-2 flex flex-col justify-center px-4 py-5 sm:px-8 sm:py-8 lg:order-1 lg:px-10">
           <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--svc-primary)] sm:text-[11px]">
             Capability {step}
           </p>
@@ -50,13 +53,13 @@ export function HelpCard({ item, index }: HelpCardProps) {
           ) : null}
         </div>
 
-        <div className="relative min-h-[140px] self-stretch bg-slate-100 sm:min-h-[180px]">
+        <div className="relative order-1 aspect-[16/10] bg-slate-100 sm:aspect-[2/1] lg:order-2 lg:aspect-auto lg:min-h-[180px] lg:self-stretch">
           {item.imageUrl ? (
             <Image
               src={item.imageUrl}
               alt={`${item.title} thumbnail`}
               fill
-              sizes="(max-width: 768px) 100vw, 40vw"
+              sizes="(max-width: 1024px) 100vw, 40vw"
               className="object-cover"
             />
           ) : (

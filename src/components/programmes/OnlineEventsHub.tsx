@@ -6,6 +6,8 @@ import type { HubEventCard } from '@/components/programmes/types'
 import { EventCardsCarousel } from '@/components/programmes/EventCardsCarousel'
 import { programmesTokens } from '@/components/programmes/tokens'
 import { AnimateOnScroll } from '@/components/ui/AnimateOnScroll'
+import { isEventOngoing, isEventUpcoming } from '@/lib/events/schedule'
+import { useClientNow } from '@/lib/events/useClientNow'
 
 export type OnlineEventsHubProps = {
   upcoming: HubEventCard[]
@@ -14,12 +16,27 @@ export type OnlineEventsHubProps = {
 
 type Tab = 'upcoming' | 'ongoing'
 
+/** Cards for one tab as of `now`. Cards without dates (placeholders) stay where the server put them. */
+function cardsForTab(tab: Tab, { upcoming, ongoing }: OnlineEventsHubProps, now: Date | null) {
+  const own = tab === 'upcoming' ? upcoming : ongoing
+  if (!now) return own
+  const belongs = tab === 'upcoming' ? isEventUpcoming : isEventOngoing
+  return [...upcoming, ...ongoing]
+    .filter((card) => (card.schedule ? belongs(card.schedule, now) : own.includes(card)))
+    .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())
+}
+
 /**
  * Homepage Online Events Hub section — Figma segmented tabs and event cards.
  */
 export function OnlineEventsHub({ upcoming, ongoing }: OnlineEventsHubProps) {
   const [tab, setTab] = useState<Tab>('upcoming')
-  const events = useMemo(() => (tab === 'upcoming' ? upcoming : ongoing), [tab, upcoming, ongoing])
+  // The page is cached for up to a day, so the tabs are re-checked against today in the browser.
+  const now = useClientNow()
+  const events = useMemo(
+    () => cardsForTab(tab, { upcoming, ongoing }, now),
+    [tab, upcoming, ongoing, now],
+  )
 
   return (
     <section
