@@ -21,7 +21,7 @@ export default function PartnerLogosCarousel({ items }: { items: Item[] }) {
 
     // Ensure there is enough content by duplicating items visually (we already render doubled list)
     let raf = 0
-    const speed = 0.5 // pixels per frame
+    const speed = 1 // pixels per frame
 
     const step = () => {
       if (!el) return
