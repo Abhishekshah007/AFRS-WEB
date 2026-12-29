@@ -31,7 +31,7 @@ export default async function SearchPage({ searchParams }: Props) {
       <PageHero
         eyebrow="SEARCH"
         title="Find What You Need"
-        subtitle="Search articles by title, author, or content — plus events and services."
+        subtitle="Search articles by title, author, or summary — plus events and services."
       />
 
       <div className="max-w-[860px] mx-auto px-4 sm:px-6 py-12 lg:py-16">

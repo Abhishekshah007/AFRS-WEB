@@ -22,6 +22,8 @@ Copy `.env.example` to `.env` locally. In production, set the same keys in **Ver
 
 > **Resend:** The `RESEND_FROM_EMAIL` domain must be verified in the [Resend dashboard](https://resend.com/domains).
 
+> **Replies:** the sender address needs no mailbox. Every email carries a reply address: the *Email* or *Lab email* from Site Settings for emails to the public, the visitor's own address for staff alerts. New emails must use `sendEmail` in `src/lib/email/core.ts`.
+
 ## Recommended (production)
 
 | Variable | Purpose |
@@ -66,3 +68,10 @@ Copy `.env.example` to `.env` locally. In production, set the same keys in **Ver
 
 - [Deployment guide](./deployment.md)
 - [Cloudinary migration](./cloudinary-migration.md)
+
+## Private files
+
+- Participant uploads and Word exports are stored in Cloudinary as `authenticated` files named `private-<random id>`; they have no working public link. Staff open them at `/api/media/file/<name>`, which checks the login first (`src/storage/cloudinary/servePrivateMedia.ts`).
+- `src/storage/cloudinary/shared.ts` (`resolveCloudinaryAsset`) is the only place that decides where a file lives.
+- `pnpm secure:private-files` moves older files to this storage. Run it **on the live server** only (it counts by default; see the notes in the script).
+- Image resizing accepts only our own Cloudinary account (`CLOUDINARY_CLOUD_NAME`, see `next.config.ts`).

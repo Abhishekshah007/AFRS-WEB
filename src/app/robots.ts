@@ -9,7 +9,8 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: '*',
         // Article share images live under /api/; X (Twitter) and LinkedIn honour robots.txt
         // for preview images, so they must stay fetchable. (Longest match wins over /api/.)
-        allow: ['/', '/api/og/'],
+        // Resized photos are /_next/image?url=…, which "/*?" below would otherwise hide.
+        allow: ['/', '/api/og/', '/_next/image'],
         disallow: [
           '/admin',
           '/admin/',

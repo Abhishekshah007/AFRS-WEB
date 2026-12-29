@@ -158,6 +158,8 @@ function PosterSlide({
       width={slide.imageWidth}
       height={slide.imageHeight}
       quality={70}
+      loading="eager"
+      fetchPriority="high"
       sizes="(max-width: 640px) 90vw, 600px"
       className="mx-auto block max-h-[calc(100dvh-7.5rem)] w-auto max-w-full rounded-xl object-contain"
     />
@@ -199,6 +201,8 @@ function EventSlide({
           width={slide.imageWidth || 1200}
           height={slide.imageHeight || 800}
           quality={70}
+          loading="eager"
+          fetchPriority="high"
           sizes="(max-width: 640px) 100vw, 512px"
           className="max-h-[50dvh] w-full object-contain bg-slate-100"
         />

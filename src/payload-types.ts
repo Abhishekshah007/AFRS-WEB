@@ -88,6 +88,7 @@ export interface Config {
     eventRegistrations: EventRegistration;
     courseRegistrations: CourseRegistration;
     contactMessages: ContactMessage;
+    inquiryReplies: InquiryReply;
     users: User;
     siteVisitors: SiteVisitor;
     media: Media;
@@ -119,6 +120,7 @@ export interface Config {
     eventRegistrations: EventRegistrationsSelect<false> | EventRegistrationsSelect<true>;
     courseRegistrations: CourseRegistrationsSelect<false> | CourseRegistrationsSelect<true>;
     contactMessages: ContactMessagesSelect<false> | ContactMessagesSelect<true>;
+    inquiryReplies: InquiryRepliesSelect<false> | InquiryRepliesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     siteVisitors: SiteVisitorsSelect<false> | SiteVisitorsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -297,9 +299,10 @@ export interface Media {
   alt?: string | null;
   caption?: string | null;
   /**
-   * Set automatically for participant uploads (payment proofs, ID documents) and registration exports. Private files are hidden from the public API.
+   * Set automatically for participant uploads (payment proofs, ID documents) and registration exports. Private files open only for signed-in staff. Tick this before uploading; ticking it later does not move a file that is already stored.
    */
   isPrivate?: boolean | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1479,7 +1482,7 @@ export interface ContactMessage {
   /**
    * Which form submitted this message.
    */
-  formType: 'contact' | 'labInquiry' | 'serviceConsult' | 'legalConsultancy';
+  formType: 'contact' | 'labInquiry' | 'serviceConsult' | 'legalConsultancy' | 'chatbot';
   fullName: string;
   mobile?: string | null;
   email: string;
@@ -1495,6 +1498,23 @@ export interface ContactMessage {
    * Auto-generated DOCX export of this submission.
    */
   exportDocument?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiryReplies".
+ */
+export interface InquiryReply {
+  id: number;
+  inquiry: number | ContactMessage;
+  requestId: string;
+  to: string;
+  message: string;
+  status: 'sending' | 'sent' | 'failed';
+  sentBy?: (number | null) | User;
+  sentByName?: string | null;
+  emailId?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1518,6 +1538,7 @@ export interface User {
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   sessions?:
@@ -1647,6 +1668,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'contactMessages';
         value: number | ContactMessage;
+      } | null)
+    | ({
+        relationTo: 'inquiryReplies';
+        value: number | InquiryReply;
       } | null)
     | ({
         relationTo: 'users';
@@ -2403,6 +2428,22 @@ export interface ContactMessagesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiryReplies_select".
+ */
+export interface InquiryRepliesSelect<T extends boolean = true> {
+  inquiry?: T;
+  requestId?: T;
+  to?: T;
+  message?: T;
+  status?: T;
+  sentBy?: T;
+  sentByName?: T;
+  emailId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -2415,6 +2456,7 @@ export interface UsersSelect<T extends boolean = true> {
   resetPasswordExpiration?: T;
   salt?: T;
   hash?: T;
+  resetPasswordRequestedAt?: T;
   loginAttempts?: T;
   lockUntil?: T;
   sessions?:
@@ -2442,6 +2484,7 @@ export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
   isPrivate?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -4194,7 +4237,6 @@ export interface AdminAccess {
                 | 'services'
                 | 'users'
                 | 'testimonials'
-                | 'siteVisitors'
                 | 'contactMessages';
               id?: string | null;
             }[]

@@ -1,3 +1,4 @@
+import { escapeHtml, sendEmail } from '@/lib/email/core'
 import { absoluteUrl } from '@/lib/seo/site'
 
 type RegistrantConfirmationKind = 'courseRegistration' | 'eventRegistration'
@@ -5,14 +6,6 @@ type RegistrantConfirmationKind = 'courseRegistration' | 'eventRegistration'
 const kindLabels: Record<RegistrantConfirmationKind, string> = {
   courseRegistration: 'programme registration',
   eventRegistration: 'event registration',
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
 }
 
 export async function sendRegistrantConfirmation({
@@ -26,6 +19,7 @@ export async function sendRegistrantConfirmation({
   isFree,
   paymentPending,
   requestOnly = false,
+  replyTo,
 }: {
   kind: RegistrantConfirmationKind
   to: string
@@ -37,17 +31,9 @@ export async function sendRegistrantConfirmation({
   isFree: boolean
   paymentPending: boolean
   requestOnly?: boolean
+  /** Inbox that receives the participant's reply. */
+  replyTo: string
 }): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY
-  const from = process.env.RESEND_FROM_EMAIL || 'AFRS Notifications <onboarding@resend.dev>'
-
-  if (!apiKey || !to) {
-    if (process.env.NODE_ENV === 'development') {
-      console.info('[email] Registrant confirmation skipped — set RESEND_API_KEY')
-    }
-    return
-  }
-
   const amountLabel =
     currency === 'USD'
       ? `$${totalAmount.toLocaleString('en-US')}`
@@ -87,7 +73,7 @@ export async function sendRegistrantConfirmation({
         }
       </table>
       <p style="margin:16px 0 0;font-size:13px;color:#64748b;">
-        For support, contact us through the website. Please keep this email for your records.
+        For support, reply to this email. Please keep this email for your records.
       </p>
       <p style="margin:12px 0 0;font-size:12px;color:#94a3b8;">
         Applied Forensic Research Sciences
@@ -103,17 +89,5 @@ export async function sendRegistrantConfirmation({
     </div>
   `
 
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ from, to: [to], subject, html }),
-  })
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => '')
-    console.error('[email] Registrant confirmation error:', text || res.statusText)
-  }
+  await sendEmail({ to, subject, html, replyTo })
 }

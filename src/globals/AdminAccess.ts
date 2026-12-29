@@ -19,6 +19,8 @@ const GLOBAL_SLUG_OPTIONS: { label: string; value: string }[] = [
 ].sort((a, b) => a.label.localeCompare(b.label))
 
 const collectionOptions = collections
+  // Collections that are never in the menu have nothing to hide.
+  .filter((collection) => collection.admin?.hidden !== true)
   .map((collection) => {
     const plural = collection.labels?.plural
     const label = typeof plural === 'string' ? plural : collection.slug

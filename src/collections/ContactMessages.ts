@@ -8,6 +8,8 @@ import { ADMIN_GROUPS } from '../config/adminGroups'
 
 import { SUBMISSION_FORM_TYPES, submissionExportField } from '../fields/submissionExport'
 
+import { inquiryReplyEndpoint } from '../endpoints/inquiryReply'
+
 import { contactSubmissionExportHook } from '../lib/submissions/attachSubmissionExport'
 
 
@@ -49,7 +51,20 @@ export const ContactMessages: CollectionConfig = {
 
   },
 
+  endpoints: [inquiryReplyEndpoint],
+
   hooks: {
+
+    // The history belongs to the inquiry, so it is removed together with it.
+    beforeDelete: [
+      async ({ req, id }) => {
+        await req.payload.delete({
+          collection: 'inquiryReplies',
+          where: { inquiry: { equals: id } },
+          req,
+        })
+      },
+    ],
 
     afterChange: [contactSubmissionExportHook()],
 
@@ -92,6 +107,22 @@ export const ContactMessages: CollectionConfig = {
     { name: 'serviceSlug', type: 'text', index: true },
 
     { name: 'message', type: 'textarea', required: true },
+
+    {
+
+      name: 'replies',
+
+      type: 'ui',
+
+      admin: {
+
+        components: { Field: '/components/admin/inquiries/InquiryReplies' },
+
+        disableListColumn: true,
+
+      },
+
+    },
 
     {
 

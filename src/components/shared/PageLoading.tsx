@@ -1,4 +1,9 @@
-export default function FrontendLoading() {
+/**
+ * Used by the loading.tsx of list pages only. Never add a loading.tsx above a page that can
+ * call notFound(): the "200 OK" is sent together with the spinner, so a missing page can no
+ * longer answer 404 and Google reports it as a "Soft 404".
+ */
+export function PageLoading() {
   return (
     <div className="mx-auto flex min-h-[50vh] max-w-[1280px] items-center justify-center px-6 py-24">
       <div className="text-center" role="status" aria-live="polite" aria-label="Loading page">

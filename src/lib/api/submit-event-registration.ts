@@ -24,26 +24,9 @@ import { enforcePublicApiGuards } from '@/lib/security/publicApiGuards'
 import { isEventRegistrationOpen } from '@/lib/registration/isEventRegistrationOpen'
 import { isValidCalendarDate } from '@/lib/forms/fieldValidation'
 import { PUBLIC_RATE_LIMITS } from '@/lib/security/rateLimit'
-import { createLocalReq } from 'payload'
 import type { File as PayloadFile } from 'payload'
+import { createParticipantMedia } from '@/lib/uploads/participantUpload'
 import type { Event as AfrsEvent, RegistrationForm } from '@/payload-types'
-
-async function createMediaFile(
-  payload: Awaited<ReturnType<typeof getPayloadClient>>,
-  upload: PayloadFile,
-  alt: string,
-) {
-  const fileReq = await createLocalReq({}, payload)
-  fileReq.file = upload
-  return payload.create({
-    collection: 'media',
-    // Participant uploads (payment proofs, ID documents) are hidden from public reads.
-    data: { alt, isPrivate: true },
-    file: upload,
-    req: fileReq,
-    overrideAccess: true,
-  })
-}
 
 export async function submitEventRegistration(req: Request) {
   const contentType = req.headers.get('content-type') || ''
@@ -179,15 +162,16 @@ export async function submitEventRegistration(req: Request) {
     if (!transactionTime) return jsonError('Transaction time is required.', 400)
   }
 
+  // Check every file before storing any, so a rejected one leaves nothing behind.
+  const checkedFiles: Array<{ name: string; label: string; file: PayloadFile }> = []
   for (const field of sections.flatMap((section) => section.fields ?? [])) {
     if (field.fieldType !== 'file') continue
-    const upload = await readUploadFile(formData, `customFile_${field.name}`)
-    if (!upload) {
+    const file = await readUploadFile(formData, `customFile_${field.name}`)
+    if (!file) {
       if (field.required) return jsonError(`${field.label} is required.`, 400)
       continue
     }
-    const media = await createMediaFile(payload, upload, `${evt.title} — ${field.label}`)
-    customResponses[field.name] = String(media.id)
+    checkedFiles.push({ name: field.name, label: field.label, file })
   }
 
   const transactionProof = await readUploadFile(formData, 'transactionProof')
@@ -195,9 +179,14 @@ export async function submitEventRegistration(req: Request) {
     return jsonError('Please upload your payment screenshot / proof.', 400)
   }
 
+  for (const { name, label, file } of checkedFiles) {
+    const media = await createParticipantMedia(payload, file, `${evt.title} — ${label}`)
+    customResponses[name] = String(media.id)
+  }
+
   let transactionProofId: number | undefined
   if (transactionProof) {
-    const proofMedia = await createMediaFile(
+    const proofMedia = await createParticipantMedia(
       payload,
       transactionProof,
       `${evt.title} — payment proof`,

@@ -31,7 +31,7 @@ describe('contact submission side effects', () => {
   const req = {
     payload: {
       create: mediaCreate,
-      update: contactUpdate,
+      db: { updateOne: contactUpdate },
     },
   } as unknown as Parameters<ReturnType<typeof contactSubmissionExportHook>>[0]['req']
   const runHook = contactSubmissionExportHook()
@@ -67,7 +67,10 @@ describe('contact submission side effects', () => {
     ).resolves.toBeUndefined()
 
     expect(mediaCreate).toHaveBeenCalledOnce()
-    expect(contactUpdate).toHaveBeenCalledOnce()
+    // Linked inside the same save (`req`); a second connection would wait for its own lock.
+    expect(contactUpdate).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ id: doc.id, data: { exportDocument: 'media-1' }, req }),
+    )
     expect(logCmsError).toHaveBeenCalledWith(
       'contactSubmissionNotify',
       expect.any(Error),

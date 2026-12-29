@@ -5,6 +5,7 @@ import { ExamPrepPages } from '../collections/ExamPrepPages'
 import { AboutCertifications } from '../collections/AboutCertifications'
 import { Founders } from '../collections/Founders'
 import { ContactMessages } from '../collections/ContactMessages'
+import { InquiryReplies } from '../collections/InquiryReplies'
 import { CourseRegistrations } from '../collections/CourseRegistrations'
 import { EventRegistrations } from '../collections/EventRegistrations'
 import { Events } from '../collections/Events'
@@ -49,6 +50,7 @@ export const collections = [
   CourseRegistrations,
   // Inbox
   ContactMessages,
+  InquiryReplies,
   // System
   Users,
   SiteVisitors,

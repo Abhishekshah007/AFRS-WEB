@@ -1,5 +1,8 @@
 import { sendChatEscalationEmails } from '@/lib/email/chatEscalation'
 import type { ChatMessage } from '@/lib/chatbot/provider'
+import { getReplyAddresses } from '@/lib/email/replyAddresses'
+import { saveChatInquiry } from '@/lib/inquiries/saveChatInquiry'
+import { getPayloadClient } from '@/lib/payload'
 import { isValidEmail, normalizeEmail } from '@/lib/email'
 import { enforcePublicApiGuards } from '@/lib/security/publicApiGuards'
 import { PUBLIC_RATE_LIMITS } from '@/lib/security/rateLimit'
@@ -38,19 +41,27 @@ export async function POST(req: Request) {
       return Response.json({ error: 'Chat history is required.' }, { status: 400 })
     }
 
-    const { adminSent, userSent } = await sendChatEscalationEmails({
+    const payload = await getPayloadClient()
+    const request = {
       userEmail,
       userName: body.userName?.trim(),
       userPhone: body.userPhone?.trim(),
       messages: messages.slice(-30),
       reason: body.reason?.trim(),
-    })
+    }
+    const [saved, { adminSent, userSent }] = await Promise.all([
+      saveChatInquiry(payload, request),
+      getReplyAddresses(payload).then(({ general }) =>
+        sendChatEscalationEmails({ ...request, replyTo: general }),
+      ),
+    ])
 
-    if (!userSent && !adminSent) {
+    // Staff see it in the admin panel or by email; the visitor's own copy does not count.
+    if (!saved && !adminSent) {
       return Response.json(
         {
           error:
-            'Email service is not configured. Please use the contact page or call +91-9926692487.',
+            'We could not send your request. Please use the contact page or call +91-9926692487.',
         },
         { status: 503 },
       )
@@ -58,8 +69,7 @@ export async function POST(req: Request) {
 
     return Response.json({
       ok: true,
-      message:
-        'Thank you! We sent a confirmation to your email. Our team will respond within one business day.',
+      message: `Thank you! ${userSent ? 'We sent a confirmation to your email. ' : ''}Our team will respond within one business day.`,
       adminNotified: adminSent,
       confirmationSent: userSent,
     })
