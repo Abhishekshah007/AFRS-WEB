@@ -30,11 +30,18 @@ Images left empty keep the current picture. Articles without a cover automatical
 
 For every public form (contact, course interest, events, what is missing for UGC/FACT/CUET), see **[form-matrix.md](./form-matrix.md)** — where submissions land in admin and who gets email.
 
+### Answering an inquiry
+
+Open **Inbox → Website inquiries**, choose the inquiry, write in the **Reply by email** box and press **Send reply**. The person gets an email with your answer and their own question, the inquiry becomes **Resolved**, and the reply stays listed there. Chatbot "talk to a person" requests appear in the same list as **Chatbot request**.
+
+If the person replies to that email, their answer does not appear in the admin panel. It arrives in the mailbox set in **Site-wide settings → Site Settings**: *Lab email* for lab, service and legal inquiries, *Email* for everything else.
+
 ## Admin basics
 
 - **Published** items appear on the live site; drafts do not (where applicable).
 - **Order** controls sort position (lower numbers first).
 - Upload images via **Media** first, then link them in other collections.
+- **Private files:** tick **Private (staff only)** *before* uploading ID documents, receipts or anything personal. Private files open only for signed-in staff. PDFs can only be uploaded as private files. Files sent by participants are always private.
 - After saving, check the public page (may need a hard refresh).
 
 ## Site-wide settings

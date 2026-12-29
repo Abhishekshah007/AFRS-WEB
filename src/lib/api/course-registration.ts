@@ -14,6 +14,7 @@ import {
   type RegistrationPaymentMethod,
 } from '@/lib/registration/paymentMethods'
 import { createLocalReq } from 'payload'
+import { createParticipantMedia } from '@/lib/uploads/participantUpload'
 
 type CompleteCourseRegistrationBody = {
   registrationId?: string
@@ -92,7 +93,9 @@ export async function completeCourseRegistration(req: Request) {
   }
 
   const localReq = await createLocalReq({ req: { url: req.url, headers: req.headers } }, payload)
-  if (uploadFile) localReq.file = uploadFile
+  const proof = uploadFile
+    ? await createParticipantMedia(payload, uploadFile, 'Course registration — payment proof')
+    : undefined
 
   const reference =
     existing.paymentReference || `AFRS-${Date.now()}-${String(existing.id).slice(-4)}`
@@ -112,6 +115,7 @@ export async function completeCourseRegistration(req: Request) {
       paymentStatus: 'pending',
       registrationStatus: 'initiated',
       paymentReference: reference,
+      ...(proof ? { transactionProof: proof.id } : {}),
     },
     req: localReq,
     overrideAccess: true,

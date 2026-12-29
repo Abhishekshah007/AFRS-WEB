@@ -6,6 +6,7 @@ import {
   buildRegistrationAnswers,
   type RegistrationAnswer,
 } from '@/lib/registration/registrationAnswers'
+import { staffFileLabel, staffFileLink } from '@/lib/uploads/staffFileLink'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -31,13 +32,17 @@ function cellValue(value: unknown): ExcelJS.CellValue {
 function paymentProofValue(value: unknown): ExcelJS.CellValue {
   if (!isRecord(value)) return typeof value === 'number' ? `Media ID ${value}` : ''
 
-  const url = value.url
-  if (typeof url !== 'string' || !/^https:\/\//i.test(url)) {
-    return typeof value.filename === 'string' ? value.filename : ''
+  const file = {
+    id: String(value.id ?? ''),
+    url: typeof value.url === 'string' ? value.url : null,
+    filename: typeof value.filename === 'string' ? value.filename : null,
   }
+  const url = staffFileLink(file)
+  const label = staffFileLabel(file)
+  if (!url || !/^https?:\/\//i.test(url)) return label ?? ''
 
   return {
-    text: typeof value.filename === 'string' ? value.filename : 'Open payment proof',
+    text: label ?? 'Open payment proof',
     hyperlink: url,
     tooltip: 'Open the uploaded payment proof',
   }

@@ -1,8 +1,16 @@
 type LogContext = Record<string, unknown>
 
+/** Some libraries (Cloudinary) reject with plain objects, which String() prints as "[object Object]". */
+function errorMessage(error: unknown): string {
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    return String(error.message)
+  }
+  return String(error)
+}
+
 /** Structured server-side logging for CMS and app errors. */
 export function logCmsError(scope: string, error: unknown, context?: LogContext): void {
-  const message = error instanceof Error ? error.message : String(error)
+  const message = errorMessage(error)
   const payload = {
     scope,
     message,
@@ -14,6 +22,6 @@ export function logCmsError(scope: string, error: unknown, context?: LogContext)
 }
 
 export function logClientError(scope: string, error: unknown, context?: LogContext): void {
-  const message = error instanceof Error ? error.message : String(error)
+  const message = errorMessage(error)
   console.error(`[client:${scope}]`, { message, ...(context || {}) })
 }

@@ -1,3 +1,4 @@
+import { staffFileLabel, staffFileLink } from '@/lib/uploads/staffFileLink'
 import type { Payload } from 'payload'
 
 import { DEFAULT_REGISTRATION_SECTIONS } from '@/fields/dynamicFormSections'
@@ -95,7 +96,7 @@ async function loadFiles(payload: Payload, ids: string[]): Promise<Map<string, R
     .catch(() => ({ docs: [] as Array<{ id: number; url?: string | null; filename?: string | null }> }))
 
   for (const media of docs) {
-    files.set(String(media.id), { url: media.url, filename: media.filename })
+    files.set(String(media.id), { url: staffFileLink(media), filename: staffFileLabel(media) })
   }
   return files
 }

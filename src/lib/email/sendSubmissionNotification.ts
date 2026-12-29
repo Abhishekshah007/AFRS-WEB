@@ -1,3 +1,5 @@
+import { escapeHtml, sendEmail } from '@/lib/email/core'
+
 type SubmissionEmailKind =
   | 'contact'
   | 'labInquiry'
@@ -17,14 +19,6 @@ const kindLabels: Record<SubmissionEmailKind, string> = {
   eventRegistration: 'Event registration',
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-}
-
 function rowsToHtml(rows: Array<{ label: string; value?: string | null }>): string {
   return rows
     .filter((row) => row.value)
@@ -40,26 +34,21 @@ export async function sendSubmissionNotification({
   title,
   rows,
   adminUrl,
+  replyTo,
 }: {
   kind: SubmissionEmailKind
   title: string
   rows: Array<{ label: string; value?: string | null }>
   adminUrl?: string
+  /** The person who submitted the form, so staff can answer with "Reply". */
+  replyTo: string | null
 }): Promise<void> {
   // Staff who work from the admin panel can turn these alerts off. Emails to students and
   // chatbot requests (which exist only as email) are sent elsewhere and are not affected.
   if (process.env.SUBMISSION_EMAIL_ALERTS?.trim().toLowerCase() === 'off') return
 
-  const apiKey = process.env.RESEND_API_KEY
   const to = process.env.SUBMISSION_NOTIFY_EMAIL || process.env.SITE_NOTIFY_EMAIL
-  const from = process.env.RESEND_FROM_EMAIL || 'AFRS Notifications <onboarding@resend.dev>'
-
-  if (!apiKey || !to) {
-    if (process.env.NODE_ENV === 'development') {
-      console.info('[email] Skipped — set RESEND_API_KEY and SUBMISSION_NOTIFY_EMAIL in .env')
-    }
-    return
-  }
+  if (!to) return
 
   const subject = `[AFRS] New ${kindLabels[kind]} — ${title}`
   const html = `
@@ -72,19 +61,7 @@ export async function sendSubmissionNotification({
     </div>
   `
 
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ from, to: [to], subject, html }),
-  })
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => '')
-    console.error('[email] Resend error:', text || res.statusText)
-  }
+  await sendEmail({ to, subject, html, replyTo })
 }
 
 export function flattenDocForEmail(

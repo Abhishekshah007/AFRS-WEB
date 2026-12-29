@@ -16,7 +16,7 @@ import './styles.css'
 
 // Body text - clean, readable, professional
 const inter = localFont({
-  src: './fonts/Inter-Variable.ttf',
+  src: './fonts/Inter-Variable.woff2',
   variable: '--font-inter',
   display: 'swap',
   weight: '100 900',
@@ -24,7 +24,7 @@ const inter = localFont({
 
 // Headings - strong, scientific, modern
 const dmSans = localFont({
-  src: './fonts/DM-Sans-Variable.ttf',
+  src: './fonts/DM-Sans-Variable.woff2',
   variable: '--font-dm-sans',
   display: 'swap',
   weight: '100 900',
@@ -56,8 +56,8 @@ export async function generateMetadata(): Promise<import('next').Metadata> {
     category: 'education',
     manifest: '/manifest.webmanifest',
     icons: {
-      icon: '/assets/logo.png',
-      apple: '/assets/logo.png',
+      icon: '/assets/icon-192.png',
+      apple: '/assets/icon-192.png',
     },
     other: {
       'google-adsense-account': ADSENSE_ACCOUNT,

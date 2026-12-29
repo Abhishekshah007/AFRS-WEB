@@ -1,3 +1,4 @@
+import { escapeHtml, sendEmail, textToHtml } from '@/lib/email/core'
 import { absoluteUrl } from '@/lib/seo/site'
 
 /**
@@ -30,14 +31,6 @@ export function registrationStatusUpdate(
   return null
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-}
-
 const COPY: Record<
   RegistrationOutcome,
   { subject: string; heading: string; body: string; accent: string }
@@ -63,7 +56,7 @@ const COPY: Record<
   cancelled: {
     subject: 'Registration cancelled',
     heading: 'Your registration has been cancelled',
-    body: 'Your registration has been cancelled. If you think this is a mistake, please contact us and quote your registration ID.',
+    body: 'Your registration has been cancelled. If you think this is a mistake, please reply to this email and quote your registration ID.',
     accent: '#b91c1c',
   },
 }
@@ -77,6 +70,7 @@ export async function sendRegistrationStatusUpdate({
   registrationId,
   note,
   kind,
+  replyTo,
 }: {
   outcome: RegistrationOutcome
   to: string
@@ -86,20 +80,13 @@ export async function sendRegistrationStatusUpdate({
   /** Optional message from the AFRS team (e.g. reason for rejection). */
   note?: string | null
   kind: 'courseRegistration' | 'eventRegistration'
+  /** Inbox that receives the participant's reply. */
+  replyTo: string
 }): Promise<boolean> {
-  const apiKey = process.env.RESEND_API_KEY
-  const from = process.env.RESEND_FROM_EMAIL || 'AFRS Notifications <onboarding@resend.dev>'
-  if (!apiKey || !to) {
-    if (process.env.NODE_ENV === 'development') {
-      console.info('[email] Registration status update skipped — set RESEND_API_KEY')
-    }
-    return false
-  }
-
   const copy = COPY[outcome]
   const noteHtml = note?.trim()
     ? `<div style="margin:16px 0;padding:12px 14px;border-left:4px solid ${copy.accent};background:#f8fafc;color:#334155;">
-        <strong>Note from the AFRS team:</strong><br />${escapeHtml(note.trim()).replace(/\n/g, '<br />')}
+        <strong>Note from the AFRS team:</strong><br />${textToHtml(note)}
       </div>`
     : ''
 
@@ -120,7 +107,7 @@ export async function sendRegistrationStatusUpdate({
         </tr>
       </table>
       <p style="margin:16px 0 0;font-size:13px;color:#64748b;">
-        Questions? Contact us at <a href="${absoluteUrl('/contact')}">${escapeHtml(absoluteUrl('/contact'))}</a>.
+        Questions? Reply to this email, or use <a href="${absoluteUrl('/contact')}">${escapeHtml(absoluteUrl('/contact'))}</a>.
       </p>
       <p style="margin:12px 0 0;font-size:12px;color:#94a3b8;">Applied Forensic Research Sciences</p>
       <div style="margin-top:20px;">
@@ -130,24 +117,11 @@ export async function sendRegistrationStatusUpdate({
     </div>
   `
 
-  try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        subject: `[AFRS] ${copy.subject} — ${programmeOrEventTitle}`,
-        html,
-      }),
-    })
-    if (!res.ok) {
-      console.error('[email] Registration status update error:', (await res.text().catch(() => '')) || res.statusText)
-      return false
-    }
-    return true
-  } catch (error) {
-    console.error('[email] Registration status update failed:', error)
-    return false
-  }
+  const result = await sendEmail({
+    to,
+    subject: `[AFRS] ${copy.subject} — ${programmeOrEventTitle}`,
+    html,
+    replyTo,
+  })
+  return result.ok
 }

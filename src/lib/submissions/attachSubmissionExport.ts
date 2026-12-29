@@ -1,4 +1,5 @@
 import type { CollectionSlug, PayloadRequest } from 'payload'
+import { getReplyAddresses } from '@/lib/email/replyAddresses'
 import { sendRegistrantConfirmation } from '@/lib/email/sendRegistrantConfirmation'
 import {
   flattenDocForEmail,
@@ -61,10 +62,11 @@ const formTypeTitles: Record<SubmissionFormType, string> = {
   labInquiry: 'AFSL Lab Inquiry Submission',
   serviceConsult: 'Service Consultation Request',
   legalConsultancy: 'Legal Consultancy Request',
+  chatbot: 'Chatbot Request',
 }
 
 const contactEmailKind: Record<
-  SubmissionFormType,
+  Exclude<SubmissionFormType, 'chatbot'>,
   Parameters<typeof sendSubmissionNotification>[0]['kind']
 > = {
   contact: 'contact',
@@ -95,8 +97,7 @@ export async function attachSubmissionExport({
   const slug = slugifyExportName(title)
   const fileName = `${slug}-${doc.id}-${Date.now()}.docx`
 
-  // Do not pass `req` here — nested writes would join the parent DB transaction.
-  // If Cloudinary/DOCX fails, that must not roll back the registration itself.
+  // No `req` here: the file is saved on its own, so a failed upload cannot undo the registration.
   const media = await req.payload.create({
     collection: 'media',
     data: {
@@ -113,14 +114,14 @@ export async function attachSubmissionExport({
     overrideAccess: true,
   })
 
-  await req.payload.update({
+  // `req` is required here: the registration is still being saved, so another connection could
+  // not see a new one, and would wait forever for the lock on an existing one. The database
+  // layer is used directly because this must not run the hooks (exports, emails) again.
+  await req.payload.db.updateOne({
     collection,
     id: doc.id,
-    data: {
-      exportDocument: media.id,
-    },
-    context: { [SKIP_CONTEXT]: true },
-    overrideAccess: true,
+    data: { exportDocument: media.id },
+    req,
   })
 }
 
@@ -139,6 +140,7 @@ async function notifyByEmail({
     kind,
     title,
     rows: flattenDocForEmail(doc),
+    replyTo: typeof doc.email === 'string' ? doc.email.trim() || null : null,
     adminUrl: `${siteUrl}/admin`,
   })
 }
@@ -186,6 +188,9 @@ export function contactSubmissionExportHook() {
     } catch (error) {
       logCmsError('contactSubmissionExport', error, { collection: 'contactMessages', id: doc.id })
     }
+
+    // Chatbot requests have their own staff email, with the conversation (chatEscalation.ts).
+    if (formType === 'chatbot') return
 
     try {
       await notifyByEmail({
@@ -304,6 +309,7 @@ export function registrationSubmissionExportHook(
           isFree,
           paymentPending: !isFree && paymentStatus === 'pending',
           requestOnly: collection === 'courseRegistrations' && doc.requestOnly === true,
+          replyTo: (await getReplyAddresses(req.payload)).general,
         })
       } catch (error) {
         logCmsError('registrantConfirmation', error, { collection, id: doc.id })

@@ -285,7 +285,7 @@ export const defaultCareerGuidancePageContent: CareerGuidancePageContent = {
   researchDescription: 'For students interested in research and academia, AFRS provides guidance on:',
   researchItems: defaultCareerResearchItems,
   researchCtaLabel: 'Explore Research & Academic Support',
-  researchCtaHref: '/student-hub/research',
+  researchCtaHref: '/courses/training/research-articles',
   finderTitle: 'Find Your Forensic Science Career Path',
   finderIntro: 'Not sure which forensic specialisation or learning pathway is right for you?',
   finderDescription:

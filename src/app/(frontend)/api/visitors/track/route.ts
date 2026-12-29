@@ -13,22 +13,26 @@ function hashVisitorToken(token: string): string {
   return createHash('sha256').update(token).digest('hex')
 }
 
+/**
+ * Compares with the Host header, not `request.url`: behind a reverse proxy (Caddy on the
+ * server) `request.url` holds the internal address, which rejected every real visitor.
+ */
+function isSameSite(request: Request, origin: string): boolean {
+  try {
+    const host = request.headers.get('host') ?? new URL(request.url).host
+    return new URL(origin).host === host
+  } catch {
+    return false
+  }
+}
+
 export async function POST(request: Request) {
   const origin = request.headers.get('origin')
-  if (origin) {
-    try {
-      if (new URL(origin).origin !== new URL(request.url).origin) {
-        return Response.json(
-          { error: 'Cross-origin visitor tracking is not allowed.' },
-          { status: 403 },
-        )
-      }
-    } catch {
-      return Response.json(
-        { error: 'Cross-origin visitor tracking is not allowed.' },
-        { status: 403 },
-      )
-    }
+  if (origin && !isSameSite(request, origin)) {
+    return Response.json(
+      { error: 'Cross-origin visitor tracking is not allowed.' },
+      { status: 403 },
+    )
   }
 
   // Crawlers and scripted clients are not visitors: answer before touching the database.

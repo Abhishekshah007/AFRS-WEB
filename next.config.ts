@@ -7,7 +7,11 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   experimental: {
+    // Whole form, all files together; each file is limited to 10MB in uploadRules.ts.
+    // Same as the limit in Caddy. The default (10MB) cut larger forms off mid-way.
+    proxyClientMaxBodySize: '25mb',
     serverActions: {
       bodySizeLimit: '5mb',
     },
@@ -35,13 +39,9 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'www.figma.com',
-        pathname: '/api/mcp/asset/**',
-      },
-      {
-        protocol: 'https',
         hostname: 'res.cloudinary.com',
-        pathname: '/**',
+        // Our own account only: anything else would let strangers feed files to the resizer.
+        pathname: `/${process.env.CLOUDINARY_CLOUD_NAME || 'drrzakkgo'}/**`,
       },
       {
         protocol: 'https',
@@ -53,11 +53,6 @@ const nextConfig: NextConfig = {
         hostname: 'images.unsplash.com',
         pathname: '/**',
       },
-      {
-        protocol: 'https',
-        hostname: 'player.cloudinary.com',
-        pathname: '/embed/**',
-      }
     ],
   },
   webpack: (webpackConfig) => {
@@ -71,6 +66,20 @@ const nextConfig: NextConfig = {
   },
   turbopack: {
     root: path.resolve(dirname),
+  },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          // Same-origin framing stays allowed for the admin's live preview.
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+    ]
   },
   async redirects() {
     return [
@@ -101,6 +110,12 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       { source: '/programmes/:path*', destination: '/courses/:path*', permanent: true },
+      // Saved in the CMS (career guidance button) and known to Google, but never existed.
+      {
+        source: '/student-hub/research',
+        destination: '/courses/training/research-articles',
+        permanent: true,
+      },
       { source: '/internship', destination: '/courses/training', permanent: true },
       { source: '/articles', destination: '/student-hub/articles', permanent: true },
       { source: '/articles/:path*', destination: '/student-hub/articles/:path*', permanent: true },

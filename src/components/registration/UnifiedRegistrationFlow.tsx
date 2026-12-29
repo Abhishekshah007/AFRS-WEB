@@ -1,5 +1,6 @@
 'use client'
 
+import { DEFAULT_UPLOAD_ACCEPT, UPLOAD_HINT } from '@/lib/uploads/uploadRules'
 import { useMemo, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -687,7 +688,7 @@ export function UnifiedRegistrationFlow({
                   Upload payment screenshot *
                   <input
                     type="file"
-                    accept="image/*,.pdf"
+                    accept={DEFAULT_UPLOAD_ACCEPT}
                     className={`${inputClass} mt-2`}
                     required
                     onChange={(e) =>
@@ -697,6 +698,9 @@ export function UnifiedRegistrationFlow({
                       }))
                     }
                   />
+                  <span className="mt-1 block text-[11px] font-normal normal-case tracking-normal text-slate-500">
+                    {UPLOAD_HINT}
+                  </span>
                 </label>
               </div>
             </section>

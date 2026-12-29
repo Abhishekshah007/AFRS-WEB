@@ -5,6 +5,7 @@ export const SUBMISSION_FORM_TYPES = [
   { label: 'Lab Inquiry (AFSL)', value: 'labInquiry' },
   { label: 'Service Consultation', value: 'serviceConsult' },
   { label: 'Legal Consultancy', value: 'legalConsultancy' },
+  { label: 'Chatbot request', value: 'chatbot' },
 ] as const
 
 export type SubmissionFormType = (typeof SUBMISSION_FORM_TYPES)[number]['value']

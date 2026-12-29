@@ -552,3 +552,84 @@ html[data-theme='dark'] .afrs-nav__section-label,
 html[data-theme='dark'] .afrs-studio-header__title {
   color: var(--afrs-gold);
 }
+
+/* Website inquiries: reply history and reply box */
+.afrs-inquiry-replies {
+  margin-bottom: calc(var(--base) * 1.5);
+  padding: var(--base);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 6px;
+  background: var(--theme-elevation-50);
+
+  h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+  }
+
+  ol {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    border: 1px solid var(--theme-elevation-100);
+    border-radius: 6px;
+    background: var(--theme-elevation-0);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.afrs-inquiry-replies__meta {
+  font-size: 12px;
+  color: var(--theme-elevation-600);
+
+  [data-status='sent'] {
+    color: var(--theme-success-600);
+  }
+
+  [data-status='failed'],
+  [data-status='sending'] {
+    color: var(--theme-error-600);
+  }
+}
+
+.afrs-inquiry-replies__text {
+  margin-top: 6px !important;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.afrs-inquiry-replies__box {
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--theme-elevation-250);
+    border-radius: 4px;
+    background: var(--theme-elevation-0);
+    color: var(--theme-text);
+    font: inherit;
+    resize: vertical;
+  }
+
+  p {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--theme-elevation-600);
+  }
+
+  .btn {
+    margin: 12px 0 0;
+  }
+}

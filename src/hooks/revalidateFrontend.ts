@@ -14,6 +14,7 @@ const SKIP_COLLECTIONS = new Set([
   'siteVisitors',
   'users',
   'contactMessages',
+  'inquiryReplies',
   'eventRegistrations',
   'courseRegistrations',
 ])

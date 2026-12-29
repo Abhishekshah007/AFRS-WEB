@@ -1,5 +1,6 @@
 'use client'
 
+import { resolveUploadAccept } from '@/lib/uploads/uploadRules'
 import type { ChangeEvent } from 'react'
 import type { DynamicFormField, DynamicFormSection } from '@/lib/forms/dynamicFormTypes'
 import { otherFieldKey, parseOptions } from '@/lib/forms/dynamicFormTypes'
@@ -73,7 +74,7 @@ function renderControlledField(
             type="file"
             disabled={disabled}
             required={field.required || undefined}
-            accept={field.accept || 'image/*,.pdf'}
+            accept={resolveUploadAccept(field.accept).accept}
             className={inputClass}
             onChange={(e) => {
               const next = e.target.files?.[0] || null
@@ -82,7 +83,7 @@ function renderControlledField(
             }}
           />
           <p className="text-[11px] text-slate-400">
-            {field.accept ? `Accepted: ${field.accept}` : 'Image or PDF, max 10MB'}
+            {resolveUploadAccept(field.accept).hint}
             {file?.name ? ` • Selected: ${file.name}` : ''}
           </p>
         </div>

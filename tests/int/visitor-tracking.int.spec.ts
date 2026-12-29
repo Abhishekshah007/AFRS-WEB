@@ -38,6 +38,19 @@ describe('unique visitor tracking endpoint', () => {
     storedVisitors.clear()
   })
 
+  it('accepts the live site behind a reverse proxy and refuses other sites', async () => {
+    // On the server request.url holds the internal address; Host holds the real one.
+    const send = (origin: string) =>
+      POST(
+        new Request('http://localhost:3000/api/visitors/track', {
+          method: 'POST',
+          headers: { 'user-agent': BROWSER_UA, host: 'afrs.in', origin },
+        }),
+      )
+    expect((await send('https://afrs.in')).status).toBe(200)
+    expect((await send('https://evil.example')).status).toBe(403)
+  })
+
   it('counts a new anonymous browser once and reuses its cookie', async () => {
     const firstResponse = await POST(
       new Request('https://afrs.test/api/visitors/track', {
