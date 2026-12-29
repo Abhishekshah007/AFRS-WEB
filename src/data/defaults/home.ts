@@ -1,18 +1,63 @@
 export const defaultHomeFaqs = [
   {
-    question: 'Who can apply for the forensic science internship program?',
+    question: 'Do you provide forensic services for cases?',
     answer:
-      'Students and graduates in forensic science, criminology, or related fields may apply through our courses page.',
+      'Yes. We offer fingerprint examination, questioned document analysis, handwriting and signature analysis, blood collection, insurance investigation, property dispute cases, multimedia forensics, consumer cases and more.',
   },
   {
-    question: 'Are AFRS training programs accredited?',
+    question: 'Do you provide a Section 63 BSA certificate?',
     answer:
-      'Our programs follow industry-standard curricula with certificates issued upon successful completion.',
+      'Yes. We provide a Section 63 BSA certificate for any case evidence report we prepare.',
   },
   {
-    question: 'How do I register for upcoming workshops and events?',
+    question: 'Can students access recordings of the classes?',
     answer:
-      'Browse upcoming events on our website and complete registration through the event detail page.',
+      'Yes. Lecture recordings stay available to students for 2 months after the course is completed.',
+  },
+  {
+    question: 'How long does it take to get the e-certificate?',
+    answer:
+      'The soft copy of your completion certificate is sent in a minimum of 7 to 8 working days.',
+  },
+  {
+    question: 'What is the charge for a hard copy of the certificate?',
+    answer:
+      'The hard copy costs ₹250. We courier the laminated certificate to your address.',
+  },
+  {
+    question: 'Can I collect the certificate of an online programme from the lab?',
+    answer:
+      'Yes. You can collect the hard copy of any online programme certificate from our laboratory in Indore.',
+  },
+  {
+    question: 'Is an autopsy visit included in lab internships?',
+    answer:
+      'Yes. It is included in the lab internship, depending on the cases available at the mortuary.',
+  },
+  {
+    question: 'Can I come only for an autopsy visit?',
+    answer:
+      'Yes. You can join only the autopsy visit, without the lab internship, by paying the autopsy visit fee.',
+  },
+  {
+    question: 'Is accommodation included in lab internships?',
+    answer:
+      'No. The cost of your stay is not included in the lab internship or training fee. Accommodation is available nearby, and AFSL will help you look for one.',
+  },
+  {
+    question: 'Do you provide evaluation as per college requirements?',
+    answer:
+      'Yes. For both online and offline programmes, we provide an evaluation if your college needs it as proof of your internship completion.',
+  },
+  {
+    question: 'Is an offline internship available?',
+    answer:
+      'Yes. It takes place at the Applied Forensic Science Laboratory, 2nd Floor, 8/1, Moti Tabela Road, near Collectorate, Ashok Band, Indore, Madhya Pradesh 452007.',
+  },
+  {
+    question: 'Is there any hybrid training?',
+    answer:
+      'Yes. We offer lab-based training in hybrid mode, with both online and in-person learning.',
   },
 ] as const
 

@@ -18,6 +18,7 @@
     "migrate:prod": "node scripts/db.mjs migrate-prod",
     "migrate:cloudinary": "cross-env MEDIA_MIGRATION=true NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" tsx scripts/migrate-media-to-cloudinary.ts",
     "import:resource-persons": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" tsx scripts/import-resource-persons-from-docx.ts",
+    "import:partner-logos": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" tsx scripts/import-partner-logos.ts",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "pnpm run test:int && pnpm run test:e2e",

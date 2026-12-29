@@ -8,7 +8,7 @@ import type {
   MembershipPlan,
 } from '@/components/about/types'
 import type { AchievementDisplayItem } from '@/components/shared/OurAchievementsSection'
-import { defaultImpactStats } from '@/components/home/sections/constants'
+import { defaultImpactStats, MAX_IMPACT_STATS } from '@/components/home/sections/constants'
 import {
   defaultActivities,
   defaultCertifications,
@@ -278,7 +278,7 @@ async function loadAboutPageData(): Promise<AboutPageViewProps> {
         collection: 'impactStats',
         where: { published: { equals: true } },
         sort: 'order',
-        limit: 5,
+        limit: MAX_IMPACT_STATS,
         depth: 0,
         overrideAccess: false,
       }),

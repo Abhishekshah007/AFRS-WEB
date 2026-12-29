@@ -16,6 +16,7 @@ import type {
 } from '@/payload-types'
 import type { PaginatedDocs } from 'payload'
 import type { HomeFaqItem, HomeNoticeBoardItem } from '@/lib/queries/home-content'
+import { MAX_IMPACT_STATS } from '@/components/home/sections/constants'
 import { SITE_CACHE_TAGS } from '@/lib/cache/siteCacheTags'
 import { cachedQuery, utcDayKey } from '@/lib/cache/withSiteCache'
 import { mapHomeNotices, resolveHomeFaqs } from '@/lib/queries/home-content'
@@ -89,7 +90,7 @@ async function loadHomePageData(): Promise<HomePageData> {
         payload.find({
           collection: 'impactStats',
           where: { published: { equals: true } },
-          limit: 5,
+          limit: MAX_IMPACT_STATS,
           sort: 'order',
           overrideAccess: false,
         }),

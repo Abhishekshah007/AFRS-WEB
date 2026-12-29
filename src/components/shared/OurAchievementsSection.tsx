@@ -30,6 +30,10 @@ function cardBackground(tone: string | null | undefined, index: number): string 
   return CARD_BACKGROUNDS[index % CARD_BACKGROUNDS.length]
 }
 
+// AnimateOnScroll wraps every child, so the widths are set on the direct children.
+const FIVE_PER_ROW = 'lg:*:basis-[calc((100%-4rem)/5)]'
+const SIX_PER_ROW = 'md:*:basis-[calc((100%-2rem)/3)] lg:*:basis-[calc((100%-5rem)/6)]'
+
 type OurAchievementsSectionProps = {
   items: AchievementDisplayItem[]
   className?: string
@@ -48,6 +52,8 @@ export function OurAchievementsSection({
 }: OurAchievementsSectionProps) {
   if (items.length === 0) return null
 
+  const itemWidths = items.length > 5 ? SIX_PER_ROW : FIVE_PER_ROW
+
   return (
     <section className={className} aria-labelledby="our-achievements-heading">
       <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-16">
@@ -58,11 +64,14 @@ export function OurAchievementsSection({
           subtitle={subtitle}
         />
 
-        <AnimateOnScroll stagger className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <AnimateOnScroll
+          stagger
+          className={`mt-10 flex flex-wrap justify-center gap-4 *:basis-[calc(50%-0.5rem)] ${itemWidths}`}
+        >
           {items.map((item, index) => (
             <div
               key={`${item.label}-${index}`}
-              className={`${cardBackground(item.tone, index)} card-pop card-pop-on-dark flex h-[110px] flex-col items-center justify-center rounded-2xl px-4 text-center shadow-[0_8px_20px_rgba(15,23,42,0.08)]`}
+              className={`${cardBackground(item.tone, index)} card-pop card-pop-on-dark flex h-[110px] flex-col items-center justify-center rounded-2xl px-2 text-center shadow-[0_8px_20px_rgba(15,23,42,0.08)]`}
             >
               <p className="text-3xl font-extrabold leading-none text-white sm:text-4xl">
                 {item.value}
