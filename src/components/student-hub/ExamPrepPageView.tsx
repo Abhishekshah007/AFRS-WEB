@@ -516,7 +516,7 @@ export function ExamPrepPageView({ data }: Props) {
         </section>
       )}
 
-      {/* Achievers */}
+      {/* Learners */}
       {(achievers.length > 0 || has(content.statsValue)) && (
         <section className={`${studentHubTokens.container} py-14`}>
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
@@ -534,10 +534,10 @@ export function ExamPrepPageView({ data }: Props) {
                 viewport={{ once: true }}
                 transition={{ duration: 0.35, delay: idx * 0.04 }}
                 whileHover={{ y: -8 }}
-                className="relative min-h-[230px] cursor-pointer overflow-hidden rounded-xl bg-slate-900 text-white shadow-md"
+                className="overflow-hidden rounded-xl bg-white text-slate-900 shadow-md"
               >
-                {achiever.photoUrl ? (
-                  <>
+                <div className="relative aspect-[4/5] bg-gradient-to-br from-slate-700 via-slate-900 to-slate-950">
+                  {achiever.photoUrl && (
                     <Image
                       src={achiever.photoUrl}
                       alt={achiever.name}
@@ -545,18 +545,13 @@ export function ExamPrepPageView({ data }: Props) {
                       sizes="(max-width:768px) 50vw, 25vw"
                       className="object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                  </>
-                ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-slate-700 via-slate-900 to-slate-950" />
-                )}
-                <div className="relative flex min-h-[230px] h-full items-end p-3">
-                  <div>
-                    <p className="text-sm font-semibold leading-tight">{achiever.name}</p>
-                    {achiever.title && (
-                      <p className="mt-0.5 text-xs text-white/75">{achiever.title}</p>
-                    )}
-                  </div>
+                  )}
+                </div>
+                <div className="p-3">
+                  <p className="text-sm font-semibold leading-tight">{achiever.name}</p>
+                  {achiever.title && (
+                    <p className="mt-1 text-xs leading-snug text-slate-500">{achiever.title}</p>
+                  )}
                 </div>
               </motion.article>
             ))}
@@ -566,7 +561,7 @@ export function ExamPrepPageView({ data }: Props) {
               className="flex min-h-[230px] items-center justify-center rounded-xl bg-[#192B57] p-6 text-white shadow-md"
             >
               <div className="text-center">
-                <p className="text-5xl font-extrabold">{content.statsValue}</p>
+                <p className="text-3xl font-extrabold sm:text-5xl">{content.statsValue}</p>
                 <p className="mt-3 text-sm leading-snug text-white/75">
                   {content.statsDescription}
                 </p>

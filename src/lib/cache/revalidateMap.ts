@@ -104,6 +104,7 @@ export function revalidatePlanForCollection(
     case 'galleryItems':
       return plan(['/gallery', '/services', '/student-hub/[exam]'], [SITE_CACHE_TAGS.gallery, SITE_CACHE_TAGS.services])
     case 'impactStats':
+      return plan(['/', '/about'], [SITE_CACHE_TAGS.home, SITE_CACHE_TAGS.about])
     case 'partnersLogo':
     case 'sitePopups':
       return plan(['/'], [SITE_CACHE_TAGS.home])

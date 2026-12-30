@@ -13,6 +13,7 @@ import { getGalleryThumbs } from '@/lib/queries/gallery'
 import type { SiteSetting } from '@/payload-types'
 import { getSiteResourcePersons } from '@/lib/queries/resource-persons'
 import {
+  archiveRowCounts,
   archiveRowHref,
   DEFAULT_ARCHIVE_ROWS,
   getProgrammePagesCopy,
@@ -56,19 +57,19 @@ export async function CoursesPageContent({ initialModal }: CoursesPageContentPro
   const galleryViewAllHref = galleryHref('events', 'afrs')
 
   // Archive rows come from Course site settings → "Archive sidebar"; when that list is
-  // empty, the built-in rows are used. Counts use the same "finished" rule as the
-  // Archive tab they link to (dates + manual Schedule status), so the numbers match.
+  // empty, the built-in rows are used. Numbers come from "Archive totals"; a blank total
+  // falls back to counting finished events, with the same rule as the Archive tab.
   const archiveRows = (
     pagesCopy.archiveRows.length > 0 ? pagesCopy.archiveRows : DEFAULT_ARCHIVE_ROWS
   ).map((row) => ({ ...row, href: archiveRowHref(row) }))
 
-  const archiveCounts = await Promise.all(
+  const finishedCounts = await Promise.all(
     archiveRows.map((row) =>
       countCompletedEvents({ nature: row.nature, types: row.eventTypeSlugs }),
     ),
   )
 
-  // Always real counts (the old fallback showed invented numbers when every count was 0).
+  const archiveCounts = archiveRowCounts(archiveRows, finishedCounts, pagesCopy.archiveTotals)
   const archiveItems: ArchiveItem[] = archiveRows.map((row, index) => ({
     label: row.label,
     count: formatArchiveCount(archiveCounts[index] ?? 0),

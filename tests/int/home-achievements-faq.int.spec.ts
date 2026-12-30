@@ -2,17 +2,25 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { defaultImpactStats, MAX_IMPACT_STATS } from '@/components/home/sections/constants'
+import { revalidatePlanForCollection } from '@/lib/cache/revalidateMap'
+import { DEFAULT_ACHIEVEMENT_STATS } from '@/lib/queries/achievements'
 import { resolveHomeFaqs } from '@/lib/queries/home-content'
 
 describe('home page achievements and FAQs', () => {
-  it('national events equal workshops + trainings + internships', () => {
-    const value = (label: string) =>
-      Number(defaultImpactStats.find((stat) => stat.label === label)?.value)
-    expect(value('National Events')).toBe(
-      value('Workshops') + value('Trainings') + value('Internships'),
+  it('built-in achievements are the five AFRS numbers, without event totals', () => {
+    expect(DEFAULT_ACHIEVEMENT_STATS.map((stat) => stat.value)).toEqual([
+      '15,098+',
+      '250+',
+      '06+',
+      '150+',
+      '486+',
+    ])
+  })
+
+  it('saving an achievement number refreshes both the home and About pages', () => {
+    expect(revalidatePlanForCollection('impactStats')?.paths).toEqual(
+      expect.arrayContaining(['/', '/about']),
     )
-    expect(defaultImpactStats.length).toBeLessThanOrEqual(MAX_IMPACT_STATS)
   })
 
   it('shows the 12 built-in FAQs until editors add their own', () => {

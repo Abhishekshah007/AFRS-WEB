@@ -3,7 +3,6 @@ import { AboutFeatureCards } from '@/components/about/AboutFeatureCards'
 import { AboutPillarsSection } from '@/components/about/AboutPillarsSection'
 import { AboutRoadmapSection } from '@/components/about/AboutRoadmapSection'
 import { OurAchievementsSection } from '@/components/shared/OurAchievementsSection'
-import type { AchievementDisplayItem } from '@/components/shared/OurAchievementsSection'
 import { aboutTokens } from '@/components/about/tokens'
 import { SiteGallerySection } from '@/components/gallery/SiteGallerySection'
 import type { SiteGalleryItem } from '@/components/gallery/SiteGallerySection'
@@ -24,7 +23,6 @@ export type AboutPageViewProps = {
   sectionText: AboutSectionText
   featuredLeaders: LeaderProfile[]
   committee: LeaderProfile[]
-  achievementStats: AchievementDisplayItem[]
   certifications: CertificationItem[]
   uniqueItems: ListItem[]
   activityItems: ListItem[]
@@ -43,7 +41,6 @@ export function AboutPageView({
   sectionText,
   featuredLeaders,
   committee,
-  achievementStats,
   certifications,
   uniqueItems,
   activityItems,
@@ -163,10 +160,7 @@ export function AboutPageView({
         proofLabels={sectionText.pillarProofLabels ?? undefined}
       />
 
-      <OurAchievementsSection
-        items={achievementStats}
-        className={`${aboutTokens.sectionY} bg-[var(--brand-surface)]`}
-      />
+      <OurAchievementsSection />
 
       <MembershipSection
         reasons={membershipReasons}

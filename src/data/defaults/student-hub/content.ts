@@ -110,12 +110,4 @@ export const defaultExamPrep: ExamPrepCardData[] = [
   },
 ]
 
-export const defaultUgcNetAchievers = [
-  { name: 'Dr. Ananya S.' },
-  { name: 'Rahul Mehta' },
-  { name: 'Siddharth V.' },
-  { name: 'Priya Sharma' },
-  { name: 'Aman Singh' },
-  { name: 'Neha Kapur' },
-  { name: 'Vikram Rao' },
-]
+export const defaultUgcNetAchievers: { name: string; title?: string }[] = []

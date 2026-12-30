@@ -16,9 +16,9 @@ Everything on the public site is now edited in the CMS. Leaving a text field emp
 | About: "Who it serves" table, Awards heading | Page copy → About page → section text (*audience* and *awards* fields) |
 | Leadership & Executive Committee cards (photo, bio, socials) | Website content → Leadership & Committee |
 | Resource persons (Courses page + their own Google-searchable pages) | Courses & training → Resource Persons |
-| Courses page "Archive" box | Course site settings → *Archive sidebar* (label + nature + event type; counts are automatic) |
+| Courses page "Archive" box | Course site settings → *Archive sidebar* (rows) and *Archive totals* (the numbers; National Events adds up by itself, an empty number counts finished events on the website) |
 | /events and /courses/events hero text | Course site settings → *Events page hero*, *Online Events Hub hero* |
-| Exam preparation pages (UGC-NET, FACT, CUET, and new exams) | Student Hub → **Exam preparation** — one record per exam: hero image, Register button target (event / programme / any link), linked batches, content, achievers, FAQs, gallery, SEO. **Create new** adds an exam with its own page and Student Hub card. |
+| Exam preparation pages (UGC-NET, FACT, CUET, and new exams) | Student Hub → **Exam preparation** — one record per exam: hero image, Register button target (event / programme / any link), linked batches, content, learners, FAQs, gallery, SEO. **Create new** adds an exam with its own page and Student Hub card. |
 | Article topics / event types | Website content → Article categories; Events & registrations → Event types |
 | Privacy Policy, Terms of Service | Page copy → Legal pages |
 | Phone, email, address (also used for Google business details) | Site-wide settings → Site identity (+ *Head office address (for Google)*) |

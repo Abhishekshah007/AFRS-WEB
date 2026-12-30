@@ -22,7 +22,6 @@ import {
   FutureSection,
   GallerySection,
   HeroSection,
-  ImpactSection,
   InternshipProgramSection,
   LatestNewsSection,
   MediaResourcesSection,
@@ -32,6 +31,7 @@ import {
   AFRSFeatureCards,
   PartnerLogosSection,
 } from '@/components/home/sections'
+import { OurAchievementsSection } from '@/components/shared/OurAchievementsSection'
 
 /**
  * Rebuilt when related content is saved (tags / paths), plus once a day as a safety net
@@ -52,7 +52,6 @@ export default async function HomePage() {
     events,
     testimonials,
     scientists,
-    impactStats,
     partnerLogos,
     homePage,
     siteSettings,
@@ -76,7 +75,7 @@ export default async function HomePage() {
       <ForensicTrainingProgram content={resolveTrainingSection(homePage?.training)} />
       <EventsSection sectionText={sectionText} events={events} />
       <AboutSection sectionText={sectionText} />
-      <ImpactSection impactStats={impactStats} />
+      <OurAchievementsSection />
       <InternshipProgramSection content={resolveInternshipSection(homePage?.internship)} />
       <FutureSection content={resolveVideoSection(homePage?.video)} />
       <AchievementsSection content={resolveImpactSection(homePage?.impact)} />

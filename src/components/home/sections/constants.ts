@@ -17,25 +17,6 @@ export const galleryImages = [
   'https://res.cloudinary.com/drrzakkgo/image/upload/v1777273424/WhatsApp_Image_2026-04-15_at_11.53.12_PM_u2uvdf.jpg',
 ]
 
-/** Shown while Content → Impact numbers is empty; anything published there replaces them all. */
-export const defaultImpactStats = [
-  { value: '15,098+', label: 'Students Trained', tone: 'blue' },
-  { value: '486+', label: 'Expert Sessions', tone: 'red' },
-  { value: '250+', label: 'Case Consultations', tone: 'orange' },
-  { value: '150+', label: 'Research Papers', tone: 'emerald' },
-  { value: '06+', label: 'Books Published', tone: null },
-  // National events = workshops + trainings + internships (200 + 117 + 99).
-  { value: '416', label: 'National Events', tone: 'blue' },
-  { value: '200', label: 'Workshops', tone: 'red' },
-  { value: '117', label: 'Trainings', tone: 'orange' },
-  { value: '99', label: 'Internships', tone: 'emerald' },
-  { value: '18', label: 'International Events', tone: null },
-  { value: '05', label: 'Conferences', tone: 'blue' },
-]
-
-/** Most impact numbers a page shows. */
-export const MAX_IMPACT_STATS = 12
-
 export const fallbackScientists: Pick<Scientist, 'name' | 'designation' | 'bio'>[] = [
   {
     name: 'Mr. Rakesh Mia',

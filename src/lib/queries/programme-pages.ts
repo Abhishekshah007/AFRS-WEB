@@ -15,6 +15,41 @@ export type ArchiveRowConfig = {
   nature?: 'national' | 'international'
   /** Empty = every event type. */
   eventTypeSlugs?: string[]
+  /** Which "Archive totals" number replaces the automatic count. */
+  total?: ArchiveTotalKey | 'national'
+}
+
+/** Course site settings → Archive totals: the real totals, including events held offline. */
+export type ArchiveTotalKey =
+  | 'workshops'
+  | 'training'
+  | 'internships'
+  | 'internationalEvents'
+  | 'conferences'
+export type ArchiveTotals = Partial<Record<ArchiveTotalKey, number | null>>
+
+/** National events are the workshops, trainings and internships added together. */
+const NATIONAL_PARTS = ['workshops', 'training', 'internships'] as const
+
+/**
+ * The number each archive row shows: its total from the admin, or the automatic count of
+ * finished events (`counts`, same order as `rows`) where no total is entered.
+ */
+export function archiveRowCounts(
+  rows: ArchiveRowConfig[],
+  counts: number[],
+  totals: ArchiveTotals,
+): number[] {
+  const shown = (key: ArchiveTotalKey) =>
+    totals[key] ?? counts[rows.findIndex((row) => row.total === key)] ?? 0
+
+  return rows.map((row, index) => {
+    if (row.total === 'national' && NATIONAL_PARTS.some((key) => totals[key] != null)) {
+      return NATIONAL_PARTS.reduce((sum, key) => sum + shown(key), 0)
+    }
+    if (row.total && row.total !== 'national') return shown(row.total)
+    return counts[index] ?? 0
+  })
 }
 
 /**
@@ -23,9 +58,13 @@ export type ArchiveRowConfig = {
  * internship.
  */
 export const DEFAULT_ARCHIVE_ROWS: ArchiveRowConfig[] = [
-  { label: 'National Events', nature: 'national' },
-  { label: 'International Events', nature: 'international' },
-  { label: 'Workshops', eventTypeSlugs: ['workshop', 'professional-workshop-program'] },
+  { label: 'National Events', nature: 'national', total: 'national' },
+  { label: 'International Events', nature: 'international', total: 'internationalEvents' },
+  {
+    label: 'Workshops',
+    eventTypeSlugs: ['workshop', 'professional-workshop-program'],
+    total: 'workshops',
+  },
   {
     label: 'Training Programs',
     eventTypeSlugs: [
@@ -34,10 +73,15 @@ export const DEFAULT_ARCHIVE_ROWS: ArchiveRowConfig[] = [
       'capsule-training-program',
       'police-training-program',
     ],
+    total: 'training',
   },
-  { label: 'Internships', eventTypeSlugs: ['internship', 'professional-internship-program'] },
+  {
+    label: 'Internships',
+    eventTypeSlugs: ['internship', 'professional-internship-program'],
+    total: 'internships',
+  },
   { label: 'Faculty Development Programs', eventTypeSlugs: ['fdp'] },
-  { label: 'Conferences', eventTypeSlugs: ['conference'] },
+  { label: 'Conferences', eventTypeSlugs: ['conference'], total: 'conferences' },
 ]
 
 const text = (value: string | null | undefined, fallback: string) => value?.trim() || fallback
@@ -51,7 +95,7 @@ const queryProgrammePagesCatalog = cachedQuery(
     return (await payload.findGlobal({
       slug: 'programmesCatalog',
       depth: 1,
-      select: { archiveRows: true, eventsPage: true, eventsHub: true },
+      select: { archiveRows: true, archiveTotals: true, eventsPage: true, eventsHub: true },
       overrideAccess: false,
     })) as ProgrammesCatalog
   },
@@ -96,6 +140,7 @@ export const getProgrammePagesCopy = cache(async () => {
     },
     /** Empty means "use the built-in five rows". */
     archiveRows,
+    archiveTotals: (catalog.archiveTotals ?? {}) as ArchiveTotals,
   }
 })
 
