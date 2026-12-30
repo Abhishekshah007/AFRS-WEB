@@ -240,14 +240,19 @@ export const ExamPrepPages: CollectionConfig = {
           ],
         },
         {
-          label: 'Achievers & FAQs',
+          label: 'Learners & FAQs',
           fields: [
-            { name: 'achieversEyebrow', type: 'text' },
-            { name: 'achieversTitle', type: 'text' },
+            { name: 'achieversEyebrow', type: 'text', label: 'Learners — small heading' },
+            { name: 'achieversTitle', type: 'text', label: 'Learners — heading' },
             {
               name: 'achievers',
               type: 'array',
-              admin: { initCollapsed: true },
+              label: 'Learners',
+              labels: { singular: 'Learner', plural: 'Learners' },
+              admin: {
+                initCollapsed: true,
+                description: 'Current and past students. Upright photos (4:5) fit the cards best.',
+              },
               fields: [
                 { name: 'name', type: 'text', required: true },
                 { name: 'title', type: 'text' },

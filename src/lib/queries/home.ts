@@ -6,7 +6,6 @@ import { safeQuery } from '@/lib/resilience/safeQuery'
 import type {
   Event as AfrsEvent,
   HomePage,
-  ImpactStat,
   Notice,
   PartnersLogo,
   Scientist,
@@ -16,7 +15,6 @@ import type {
 } from '@/payload-types'
 import type { PaginatedDocs } from 'payload'
 import type { HomeFaqItem, HomeNoticeBoardItem } from '@/lib/queries/home-content'
-import { MAX_IMPACT_STATS } from '@/components/home/sections/constants'
 import { SITE_CACHE_TAGS } from '@/lib/cache/siteCacheTags'
 import { cachedQuery, utcDayKey } from '@/lib/cache/withSiteCache'
 import { mapHomeNotices, resolveHomeFaqs } from '@/lib/queries/home-content'
@@ -30,7 +28,6 @@ export type HomePageData = {
   events: PaginatedDocs<AfrsEvent>
   testimonials: PaginatedDocs<Testimonial>
   scientists: PaginatedDocs<Scientist>
-  impactStats: PaginatedDocs<ImpactStat>
   partnerLogos: PaginatedDocs<PartnersLogo>
   homePage: HomePage | null
   siteSettings: SiteSetting | null
@@ -45,7 +42,6 @@ const EMPTY_HOME: HomePageData = {
   events: emptyPaginatedDocs<AfrsEvent>(),
   testimonials: emptyPaginatedDocs<Testimonial>(),
   scientists: emptyPaginatedDocs<Scientist>(),
-  impactStats: emptyPaginatedDocs<ImpactStat>(),
   partnerLogos: emptyPaginatedDocs<PartnersLogo>(),
   homePage: null,
   siteSettings: null,
@@ -63,7 +59,6 @@ async function loadHomePageData(): Promise<HomePageData> {
     events,
     testimonials,
     scientists,
-    impactStats,
     partnerLogos,
     homePage,
     siteSettings,
@@ -85,13 +80,6 @@ async function loadHomePageData(): Promise<HomePageData> {
           limit: 2,
           sort: 'order',
           depth: 1,
-          overrideAccess: false,
-        }),
-        payload.find({
-          collection: 'impactStats',
-          where: { published: { equals: true } },
-          limit: MAX_IMPACT_STATS,
-          sort: 'order',
           overrideAccess: false,
         }),
         payload.find({
@@ -150,7 +138,6 @@ async function loadHomePageData(): Promise<HomePageData> {
     events,
     testimonials,
     scientists,
-    impactStats,
     partnerLogos,
     homePage: resolvedHomePage,
     siteSettings,

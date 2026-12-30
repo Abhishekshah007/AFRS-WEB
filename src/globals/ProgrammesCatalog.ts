@@ -148,6 +148,22 @@ export const ProgrammesCatalog: GlobalConfig = {
       ],
     },
     {
+      name: 'archiveTotals',
+      type: 'group',
+      label: 'Archive totals (Courses page)',
+      admin: {
+        description:
+          'Numbers shown in the "Archive" box on /courses, including events that are not on this website. National Events = workshops + training + internships, added automatically. Leave a number empty to count the finished events on the website instead.',
+      },
+      fields: [
+        { name: 'workshops', type: 'number', min: 0 },
+        { name: 'training', type: 'number', min: 0 },
+        { name: 'internships', type: 'number', min: 0 },
+        { name: 'internationalEvents', type: 'number', min: 0 },
+        { name: 'conferences', type: 'number', min: 0 },
+      ],
+    },
+    {
       name: 'eventsPage',
       type: 'group',
       label: 'Events page (/events) hero',

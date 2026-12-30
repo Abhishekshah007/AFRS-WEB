@@ -1,11 +1,6 @@
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { AnimateOnScroll } from '@/components/ui/AnimateOnScroll'
-
-export type AchievementDisplayItem = {
-  value: string
-  label: string
-  tone?: string | null
-}
+import { getAchievementStats } from '@/lib/queries/achievements'
 
 const CARD_BACKGROUNDS = [
   'bg-[#4F86E8]',
@@ -30,43 +25,27 @@ function cardBackground(tone: string | null | undefined, index: number): string 
   return CARD_BACKGROUNDS[index % CARD_BACKGROUNDS.length]
 }
 
-// AnimateOnScroll wraps every child, so the widths are set on the direct children.
-const FIVE_PER_ROW = 'lg:*:basis-[calc((100%-4rem)/5)]'
-const SIX_PER_ROW = 'md:*:basis-[calc((100%-2rem)/3)] lg:*:basis-[calc((100%-5rem)/6)]'
-
-type OurAchievementsSectionProps = {
-  items: AchievementDisplayItem[]
-  className?: string
-  title?: string
-  subtitle?: string
-}
-
-/**
- * Colorful achievement stat row — shared by home and about pages.
- */
-export function OurAchievementsSection({
-  items,
-  className = 'py-16 sm:py-20 bg-[var(--brand-surface)] section-glow-top',
-  title = 'Our Achievements',
-  subtitle = 'Making a difference in forensic science education',
-}: OurAchievementsSectionProps) {
-  if (items.length === 0) return null
-
-  const itemWidths = items.length > 5 ? SIX_PER_ROW : FIVE_PER_ROW
+/** "Our Achievements" — the same section, with the same numbers, on the home and About pages. */
+export async function OurAchievementsSection() {
+  const items = await getAchievementStats()
 
   return (
-    <section className={className} aria-labelledby="our-achievements-heading">
+    <section
+      className="section-glow-top bg-[var(--brand-surface)] py-16 sm:py-20"
+      aria-labelledby="our-achievements-heading"
+    >
       <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-16">
         <SectionHeader
           id="our-achievements-heading"
-          title={title}
+          title="Our Achievements"
           subtitleClassName="text-center"
-          subtitle={subtitle}
+          subtitle="Making a difference in forensic science education"
         />
 
+        {/* AnimateOnScroll wraps every child, so the widths are set on the direct children. */}
         <AnimateOnScroll
           stagger
-          className={`mt-10 flex flex-wrap justify-center gap-4 *:basis-[calc(50%-0.5rem)] ${itemWidths}`}
+          className="mt-10 flex flex-wrap justify-center gap-4 *:basis-[calc(50%-0.5rem)] lg:*:basis-[calc((100%-4rem)/5)]"
         >
           {items.map((item, index) => (
             <div

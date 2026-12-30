@@ -7,8 +7,6 @@ import type {
   ListItem,
   MembershipPlan,
 } from '@/components/about/types'
-import type { AchievementDisplayItem } from '@/components/shared/OurAchievementsSection'
-import { defaultImpactStats, MAX_IMPACT_STATS } from '@/components/home/sections/constants'
 import {
   defaultActivities,
   defaultCertifications,
@@ -28,7 +26,6 @@ import type {
   AboutCertification,
   AboutPage,
   Founder,
-  ImpactStat,
   Media,
   SiteSetting,
 } from '@/payload-types'
@@ -247,11 +244,6 @@ export function getDefaultAboutPageData(): AboutPageViewProps {
     sectionText: { ...sectionText, membershipPlans },
     featuredLeaders: fallbackLeaders,
     committee: fallbackCommittee,
-    achievementStats: defaultImpactStats.map((stat) => ({
-      value: stat.value,
-      label: stat.label,
-      tone: stat.tone,
-    })),
     certifications: sectionText.certifications ?? defaultCertifications,
     uniqueItems: sectionText.uniqueItems ?? defaultUnique,
     activityItems: sectionText.activityItems ?? defaultActivities,
@@ -270,18 +262,10 @@ export function getDefaultAboutPageData(): AboutPageViewProps {
 async function loadAboutPageData(): Promise<AboutPageViewProps> {
   const payload = await getPayloadClient()
 
-  const [aboutPage, siteSettings, impactStats, certificationsResult, galleryItems, foundersResult] =
+  const [aboutPage, siteSettings, certificationsResult, galleryItems, foundersResult] =
     await Promise.all([
       payload.findGlobal({ slug: 'aboutPage', depth: 1, overrideAccess: false }),
       payload.findGlobal({ slug: 'siteSettings', depth: 0, overrideAccess: false }),
-      payload.find({
-        collection: 'impactStats',
-        where: { published: { equals: true } },
-        sort: 'order',
-        limit: MAX_IMPACT_STATS,
-        depth: 0,
-        overrideAccess: false,
-      }),
       payload.find({
         collection: 'aboutCertifications',
         where: { published: { equals: true } },
@@ -321,19 +305,6 @@ async function loadAboutPageData(): Promise<AboutPageViewProps> {
   )
   const committee = cmsCommittee.length > 0 ? cmsCommittee : fallbackCommittee
 
-  const achievementStats: AchievementDisplayItem[] =
-    impactStats.docs.length > 0
-      ? (impactStats.docs as ImpactStat[]).map((stat) => ({
-          value: stat.value ?? '',
-          label: stat.label ?? 'Stat',
-          tone: stat.tone,
-        }))
-      : defaultImpactStats.map((stat) => ({
-          value: stat.value,
-          label: stat.label,
-          tone: stat.tone,
-        }))
-
   const cmsCertifications =
     certificationsResult.docs.length > 0
       ? (certificationsResult.docs as AboutCertification[]).map(toCertificationItem)
@@ -343,7 +314,6 @@ async function loadAboutPageData(): Promise<AboutPageViewProps> {
     sectionText: { ...sectionText, membershipPlans },
     featuredLeaders,
     committee,
-    achievementStats,
     certifications: cmsCertifications ?? sectionText.certifications ?? defaultCertifications,
     uniqueItems: sectionText.uniqueItems ?? defaultUnique,
     activityItems: sectionText.activityItems ?? defaultActivities,

@@ -800,6 +800,9 @@ export interface ExamPrepPage {
   supportDescription?: string | null;
   achieversEyebrow?: string | null;
   achieversTitle?: string | null;
+  /**
+   * Current and past students. Upright photos (4:5) fit the cards best.
+   */
   achievers?:
     | {
         name: string;
@@ -3447,6 +3450,16 @@ export interface ProgrammesCatalog {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Numbers shown in the "Archive" box on /courses, including events that are not on this website. National Events = workshops + training + internships, added automatically. Leave a number empty to count the finished events on the website instead.
+   */
+  archiveTotals?: {
+    workshops?: number | null;
+    training?: number | null;
+    internships?: number | null;
+    internationalEvents?: number | null;
+    conferences?: number | null;
+  };
   eventsPage?: {
     eyebrow?: string | null;
     title?: string | null;
@@ -4977,6 +4990,15 @@ export interface ProgrammesCatalogSelect<T extends boolean = true> {
         nature?: T;
         eventType?: T;
         id?: T;
+      };
+  archiveTotals?:
+    | T
+    | {
+        workshops?: T;
+        training?: T;
+        internships?: T;
+        internationalEvents?: T;
+        conferences?: T;
       };
   eventsPage?:
     | T
