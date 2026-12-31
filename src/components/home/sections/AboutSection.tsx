@@ -1,12 +1,19 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { AnimateOnScroll } from '@/components/ui/AnimateOnScroll'
+import { HoverColorPhoto } from '@/components/ui/HoverColorPhoto'
+import type { PhotoPair } from '@/lib/cms'
 import { TYPOGRAPHY, UI } from '../design'
-import { aboutImage, CONTAINER, SECTION } from './constants'
+import { CONTAINER, SECTION } from './constants'
 import type { SectionText } from './types'
 
-export function AboutSection({ sectionText }: { sectionText: SectionText }) {
+export function AboutSection({
+  sectionText,
+  photo,
+}: {
+  sectionText: SectionText
+  photo: PhotoPair
+}) {
   return (
     <section className={`${SECTION} ${UI.sectionSurface} section-glow-top`}>
       <div className={`${CONTAINER} grid gap-12 lg:grid-cols-2 items-center`}>
@@ -33,17 +40,9 @@ export function AboutSection({ sectionText }: { sectionText: SectionText }) {
           </Link>
         </AnimateOnScroll>
         <AnimateOnScroll direction="right">
-          <div className="relative">
+          <div className="relative mx-auto max-w-[500px]">
             <div className="rounded-[2rem] border-[10px] border-white shadow-2xl overflow-hidden">
-              <div className="relative aspect-[4/3] w-full">
-                <Image
-                  src={aboutImage}
-                  alt="AFRS laboratory"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
-                />
-              </div>
+              <HoverColorPhoto photo={photo} sizes="(max-width: 540px) 100vw, 480px" />
             </div>
             <div className="absolute right-0 -bottom-2 sm:-right-4 sm:-bottom-4 rounded-2xl bg-brand-600 text-white px-5 py-4 shadow-xl">
               <p className="text-3xl font-extrabold leading-none">10+</p>

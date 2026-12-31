@@ -1,6 +1,7 @@
 import type { Field } from 'payload'
 
 import { CMS_ICON_OPTIONS } from './cmsIconOptions'
+import { blackWhiteImageField } from './photoPair'
 
 /**
  * Home page sections that used to be hard-coded (training cards, internship, video,
@@ -88,6 +89,7 @@ export const homeInternshipSectionField: Field = {
       relationTo: 'media',
       admin: { description: 'Square image on the right. Leave empty to keep the current one.' },
     },
+    blackWhiteImageField('imageBw'),
   ],
 }
 

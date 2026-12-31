@@ -18,7 +18,7 @@ import {
   fallbackDirectors,
   fallbackTeam,
 } from '@/data/defaults/services'
-import { richTextToPlain, resolveMediaUrl, resolveMediaUrlOptional } from '@/lib/cms'
+import { richTextToPlain, resolveMediaUrlOptional, resolvePhotoPair } from '@/lib/cms'
 import { resolveTotalVisitors } from '@/lib/site/totalVisitors'
 import { getPayloadClient } from '@/lib/payload'
 import { getGalleryPreviewPhotos } from '@/lib/queries/gallery'
@@ -321,10 +321,10 @@ async function loadServicesPageData(): Promise<ServicesPageViewProps> {
       title: srv.title,
       slug: srv.slug,
       desc: srv.excerpt || richTextToPlain(srv.content, 120),
-      banner: resolveMediaUrl(
-        srv.banner as number | Media | null | undefined,
-        fallbackBanners[i % fallbackBanners.length],
-      ),
+      banner: resolvePhotoPair(srv.banner, srv.bannerBw, {
+        src: fallbackBanners[i % fallbackBanners.length],
+        alt: srv.title,
+      }),
     }
   })
 

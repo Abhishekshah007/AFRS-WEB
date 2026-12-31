@@ -3,6 +3,7 @@ import type { GlobalConfig } from 'payload'
 import { editorManagedGlobalAccess } from '../access'
 import { ADMIN_GROUPS } from '../config/adminGroups'
 import { aboutPageSectionFields } from '../fields/aboutPage'
+import { blackWhiteImageField, photoPairField } from '../fields/photoPair'
 
 export const AboutPage: GlobalConfig = {
   slug: 'aboutPage',
@@ -16,8 +17,12 @@ export const AboutPage: GlobalConfig = {
     {
       name: 'hero',
       type: 'group',
-      fields: [{ name: 'heroImage', type: 'upload', relationTo: 'media' }],
+      fields: [
+        { name: 'heroImage', type: 'upload', relationTo: 'media' },
+        blackWhiteImageField('heroImageBw'),
+      ],
     },
+    photoPairField('purposePhoto', 'Our Purpose photo'),
     {
       name: 'sectionText',
       type: 'group',

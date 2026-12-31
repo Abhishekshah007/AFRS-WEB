@@ -1,6 +1,7 @@
-import Image from 'next/image'
 import Link from 'next/link'
-import { aboutTokens, ABOUT_IMAGES } from '@/components/about/tokens'
+import { aboutTokens } from '@/components/about/tokens'
+import { HoverColorPhoto } from '@/components/ui/HoverColorPhoto'
+import type { PhotoPair } from '@/lib/cms'
 
 export type AboutHeroSectionProps = {
   eyebrow?: string
@@ -8,8 +9,7 @@ export type AboutHeroSectionProps = {
   subtitle: string
   ctaLabel?: string
   ctaHref?: string
-  imageSrc?: string
-  imageAlt?: string
+  photo: PhotoPair
 }
 
 /**
@@ -21,8 +21,7 @@ export function AboutHeroSection({
   subtitle,
   ctaLabel = 'Download Programme',
   ctaHref = '#vision',
-  imageSrc = ABOUT_IMAGES.hero,
-  imageAlt = 'AFRS forensic research laboratory',
+  photo,
 }: Readonly<AboutHeroSectionProps>) {
   return (
     <section
@@ -49,17 +48,9 @@ export function AboutHeroSection({
 
           <div className="relative reveal-up-d1">
             <div
-              className={`relative aspect-[4/3] lg:aspect-[5/4] overflow-hidden ${aboutTokens.radiusImage} shadow-2xl ring-1 ring-white/20`}
+              className={`mx-auto max-w-[480px] overflow-hidden ${aboutTokens.radiusImage} shadow-2xl ring-1 ring-white/20`}
             >
-              <Image
-                src={imageSrc}
-                alt={imageAlt}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-transparent" />
+              <HoverColorPhoto photo={photo} priority sizes="(max-width: 540px) 100vw, 480px" />
             </div>
           </div>
         </div>

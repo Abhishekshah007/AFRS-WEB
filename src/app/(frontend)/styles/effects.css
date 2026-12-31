@@ -465,6 +465,13 @@
 }
 .hero-ken-burns { animation: kenBurns 22s ease-in-out infinite alternate; }
 
+/* Black-and-white photo that turns to colour on hover (HoverColorPhoto). */
+.hover-photo-bw { display: none; }
+@media (hover: hover) {
+  .hover-photo-bw { display: block; transition: opacity 0.5s ease, scale 0.5s ease; }
+  .hover-photo:hover .hover-photo-bw { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-mesh,
   .text-gradient-brand,

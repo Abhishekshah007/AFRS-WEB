@@ -1,8 +1,8 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { BadgeCheck } from 'lucide-react'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { AnimateOnScroll } from '@/components/ui/AnimateOnScroll'
+import { HoverColorPhoto } from '@/components/ui/HoverColorPhoto'
 import { TYPOGRAPHY, UI } from '../design'
 import { CONTAINER, SECTION } from './constants'
 import type { InternshipSectionContent } from '@/lib/queries/home-sections'
@@ -51,14 +51,10 @@ export function InternshipProgramSection({ content }: { content: InternshipSecti
           <AnimateOnScroll direction="right">
             <div className="relative">
               <div className="overflow-hidden rounded-[24px] border-[10px] border-white bg-white shadow-[0_32px_60px_rgba(15,23,42,0.18)]">
-                <div className="relative aspect-[1/1] w-full">
-                  <Image
-                    src={content.imageUrl}
-                    alt={content.imageAlt}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
+                <HoverColorPhoto
+                  photo={content.photo}
+                  sizes="(max-width: 1024px) 100vw, 440px"
+                />
               </div>
             </div>
           </AnimateOnScroll>

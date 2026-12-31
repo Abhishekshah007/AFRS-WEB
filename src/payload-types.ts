@@ -412,7 +412,14 @@ export interface Service {
    */
   slug: string;
   icon?: (number | null) | Media;
+  /**
+   * Wide photo (1920 × 1080 px) at the top of the service page and on its card.
+   */
   banner?: (number | null) | Media;
+  /**
+   * Shown first on computers; the colour photo appears when the mouse is over it. Phones show the colour photo. Leave empty to always show colour.
+   */
+  bannerBw?: (number | null) | Media;
   /**
    * Image for the “What is …?” section on the service detail page (right column). Falls back to Banner if empty.
    */
@@ -1821,6 +1828,7 @@ export interface ServicesSelect<T extends boolean = true> {
   slug?: T;
   icon?: T;
   banner?: T;
+  bannerBw?: T;
   overviewImage?: T;
   excerpt?: T;
   content?: T;
@@ -2694,7 +2702,24 @@ export interface HomePage {
     primaryCTAUrl?: string | null;
     secondaryCTALabel?: string | null;
     secondaryCTAUrl?: string | null;
+    /**
+     * Square photo, at least 1000 × 1000 px. They change every 5 seconds, in this order; drag to reorder. Leave empty to show the single hero image.
+     */
+    heroSlides?: (number | Media)[] | null;
+    /**
+     * Used only when there are no slideshow photos.
+     */
     heroImage?: (number | null) | Media;
+  };
+  aboutPhoto?: {
+    /**
+     * Square photo, at least 1000 × 1000 px. Leave empty to keep the built-in one.
+     */
+    image?: (number | null) | Media;
+    /**
+     * Shown first on computers; the colour photo appears when the mouse is over it. Phones show the colour photo. Leave empty to always show colour.
+     */
+    imageBw?: (number | null) | Media;
   };
   /**
    * Headings and body copy for home page sections only.
@@ -2752,6 +2777,10 @@ export interface HomePage {
      * Square image on the right. Leave empty to keep the current one.
      */
     image?: (number | null) | Media;
+    /**
+     * Shown first on computers; the colour photo appears when the mouse is over it. Phones show the colour photo. Leave empty to always show colour.
+     */
+    imageBw?: (number | null) | Media;
   };
   /**
    * "Exploring the Future of Forensics" video block.
@@ -2895,6 +2924,20 @@ export interface AboutPage {
   id: number;
   hero?: {
     heroImage?: (number | null) | Media;
+    /**
+     * Shown first on computers; the colour photo appears when the mouse is over it. Phones show the colour photo. Leave empty to always show colour.
+     */
+    heroImageBw?: (number | null) | Media;
+  };
+  purposePhoto?: {
+    /**
+     * Square photo, at least 1000 × 1000 px. Leave empty to keep the built-in one.
+     */
+    image?: (number | null) | Media;
+    /**
+     * Shown first on computers; the colour photo appears when the mouse is over it. Phones show the colour photo. Leave empty to always show colour.
+     */
+    imageBw?: (number | null) | Media;
   };
   /**
    * Headings, body copy, and lists for the About page.
@@ -4398,7 +4441,14 @@ export interface HomePageSelect<T extends boolean = true> {
         primaryCTAUrl?: T;
         secondaryCTALabel?: T;
         secondaryCTAUrl?: T;
+        heroSlides?: T;
         heroImage?: T;
+      };
+  aboutPhoto?:
+    | T
+    | {
+        image?: T;
+        imageBw?: T;
       };
   sectionText?:
     | T
@@ -4447,6 +4497,7 @@ export interface HomePageSelect<T extends boolean = true> {
         ctaLabel?: T;
         ctaHref?: T;
         image?: T;
+        imageBw?: T;
       };
   video?:
     | T
@@ -4534,6 +4585,13 @@ export interface AboutPageSelect<T extends boolean = true> {
     | T
     | {
         heroImage?: T;
+        heroImageBw?: T;
+      };
+  purposePhoto?:
+    | T
+    | {
+        image?: T;
+        imageBw?: T;
       };
   sectionText?:
     | T

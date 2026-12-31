@@ -1,9 +1,11 @@
+import type { PhotoPair } from '@/lib/cms'
+
 export type CatalogItem = {
   id: string | number
   title: string
   slug: string
   desc: string
-  banner: string
+  banner: PhotoPair
 }
 
 export type DirectorateMember = {

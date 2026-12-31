@@ -35,6 +35,8 @@ import * as migration_20261229_120000_inquiry_replies from './20261229_120000_in
 
 import * as migration_20261230_120000_payload_397_columns from './20261230_120000_payload_397_columns'
 import * as migration_20261230_180000_archive_totals from './20261230_180000_archive_totals'
+import * as migration_20261231_120000_page_photos from './20261231_120000_page_photos'
+import * as migration_20261231_180000_service_banner_bw from './20261231_180000_service_banner_bw'
 
 export const migrations = [
   {
@@ -216,5 +218,15 @@ export const migrations = [
     up: migration_20261230_180000_archive_totals.up,
     down: migration_20261230_180000_archive_totals.down,
     name: '20261230_180000_archive_totals',
+  },
+  {
+    up: migration_20261231_120000_page_photos.up,
+    down: migration_20261231_120000_page_photos.down,
+    name: '20261231_120000_page_photos',
+  },
+  {
+    up: migration_20261231_180000_service_banner_bw.up,
+    down: migration_20261231_180000_service_banner_bw.down,
+    name: '20261231_180000_service_banner_bw',
   },
 ]

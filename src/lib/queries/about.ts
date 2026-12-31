@@ -15,7 +15,7 @@ import {
   fallbackCommittee,
   fallbackLeaders,
 } from '@/data/defaults/about'
-import { resolveMediaUrl, resolveMediaUrlOptional, isSafeHref } from '@/lib/cms'
+import { isSafeHref, resolveMediaUrlOptional, resolvePhotoPair } from '@/lib/cms'
 import { getPayloadClient } from '@/lib/payload'
 import { getGalleryForPage, mapGalleryDocs } from '@/lib/queries/gallery'
 import { SITE_CACHE_TAGS } from '@/lib/cache/siteCacheTags'
@@ -236,6 +236,22 @@ function applyMembershipWhatsAppLinks(
   }))
 }
 
+function aboutPhotos(
+  sectionText: ReturnType<typeof buildAboutSectionText>,
+  about?: Partial<AboutPage>,
+) {
+  return {
+    heroPhoto: resolvePhotoPair(about?.hero?.heroImage, about?.hero?.heroImageBw, {
+      src: ABOUT_IMAGES.hero,
+      alt: sectionText.heroImageAlt || 'AFRS forensic research laboratory',
+    }),
+    purposePhoto: resolvePhotoPair(about?.purposePhoto?.image, about?.purposePhoto?.imageBw, {
+      src: ABOUT_IMAGES.purpose,
+      alt: sectionText.purposeImageAlt || 'Forensic laboratory precision',
+    }),
+  }
+}
+
 export function getDefaultAboutPageData(): AboutPageViewProps {
   const sectionText = buildAboutSectionText()
   const membershipPlans = applyMembershipWhatsAppLinks(sectionText.membershipPlans, null)
@@ -254,7 +270,7 @@ export function getDefaultAboutPageData(): AboutPageViewProps {
     partnershipItems: sectionText.partnershipItems ?? [],
     futureRoadmapItems: sectionText.futureRoadmapItems ?? [],
     membershipReasons: sectionText.membershipReasons ?? [],
-    heroImage: ABOUT_IMAGES.hero,
+    ...aboutPhotos(sectionText),
     galleryItems: mapGalleryDocs([]),
   }
 }
@@ -291,11 +307,6 @@ async function loadAboutPageData(): Promise<AboutPageViewProps> {
   const sectionText = buildAboutSectionText(about?.sectionText, whatsappPhone)
   const membershipPlans = applyMembershipWhatsAppLinks(sectionText.membershipPlans, whatsappPhone)
 
-  const heroImage = resolveMediaUrl(
-    (about?.hero as { heroImage?: number | Media | null })?.heroImage,
-    ABOUT_IMAGES.hero,
-  )
-
   const cmsMembers = foundersResult.docs as Founder[]
   const cmsLeaders = cmsMembers.filter((member) => !member.isCommitteeMember).map(toFounderProfile)
   const cmsCommittee = cmsMembers.filter((member) => member.isCommitteeMember).map(toFounderProfile)
@@ -324,7 +335,7 @@ async function loadAboutPageData(): Promise<AboutPageViewProps> {
     partnershipItems: sectionText.partnershipItems ?? [],
     futureRoadmapItems: sectionText.futureRoadmapItems ?? [],
     membershipReasons: sectionText.membershipReasons ?? [],
-    heroImage,
+    ...aboutPhotos(sectionText, about),
     galleryItems,
   }
 }

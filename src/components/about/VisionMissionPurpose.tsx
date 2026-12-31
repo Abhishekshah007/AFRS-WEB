@@ -1,5 +1,6 @@
 import { StoryBlock } from '@/components/about/StoryBlock'
 import { ABOUT_IMAGES, aboutTokens } from '@/components/about/tokens'
+import type { PhotoPair } from '@/lib/cms'
 
 export type VisionMissionPurposeProps = {
   visionBadge?: string
@@ -16,7 +17,7 @@ export type VisionMissionPurposeProps = {
   purposeTitle?: string
   purposeBody?: string
   purposeHighlight?: string
-  purposeImageAlt?: string
+  purposePhoto: PhotoPair
 }
 
 /**
@@ -37,7 +38,7 @@ export function VisionMissionPurpose({
   purposeTitle = 'Our Purpose',
   purposeBody,
   purposeHighlight = 'Ethical practice and transparency in every examination.',
-  purposeImageAlt = 'Forensic laboratory precision',
+  purposePhoto,
 }: VisionMissionPurposeProps) {
   const defaultVision =
     visionBody ||
@@ -64,8 +65,7 @@ export function VisionMissionPurpose({
             icon: '🔭',
             text: visionHighlight,
           }}
-          imageSrc={ABOUT_IMAGES.vision}
-          imageAlt={visionImageAlt}
+          photo={{ src: ABOUT_IMAGES.vision, alt: visionImageAlt }}
           imageRight
         />
         <StoryBlock
@@ -78,8 +78,7 @@ export function VisionMissionPurpose({
             icon: '🎯',
             text: missionHighlight,
           }}
-          imageSrc={ABOUT_IMAGES.mission}
-          imageAlt={missionImageAlt}
+          photo={{ src: ABOUT_IMAGES.mission, alt: missionImageAlt }}
           imageRight={false}
         />
         <StoryBlock
@@ -92,8 +91,8 @@ export function VisionMissionPurpose({
             icon: '⚖️',
             text: purposeHighlight,
           }}
-          imageSrc={ABOUT_IMAGES.purpose}
-          imageAlt={purposeImageAlt}
+          photo={purposePhoto}
+          square={purposePhoto.src !== ABOUT_IMAGES.purpose}
           imageRight
         />
       </div>
