@@ -6,6 +6,7 @@ import { buildPageMetadata } from '@/lib/seo/metadata'
 import { faqPage, withContext } from '@/lib/seo/schema'
 import {
   resolveAfslSection,
+  resolveHomeAboutPhoto,
   resolveImpactSection,
   resolveInternshipSection,
   resolveQuickLinksSection,
@@ -74,7 +75,7 @@ export default async function HomePage() {
       <AFRSFeatureCards sectionText={sectionText} events={events} />
       <ForensicTrainingProgram content={resolveTrainingSection(homePage?.training)} />
       <EventsSection sectionText={sectionText} events={events} />
-      <AboutSection sectionText={sectionText} />
+      <AboutSection sectionText={sectionText} photo={resolveHomeAboutPhoto(homePage?.aboutPhoto)} />
       <OurAchievementsSection />
       <InternshipProgramSection content={resolveInternshipSection(homePage?.internship)} />
       <FutureSection content={resolveVideoSection(homePage?.video)} />

@@ -1,11 +1,12 @@
-import Image from 'next/image'
 import Link from 'next/link'
-import { resolveMediaUrl } from '@/lib/cms'
-import type { Media } from '@/payload-types'
+import { resolveMediaUrl, resolveMediaUrlOptional } from '@/lib/cms'
 import { TYPOGRAPHY, UI } from '../design'
 import { ForensicBackground } from '../ForensicBackground'
+import { HeroSlideshow } from '../HeroSlideshow'
 import { CONTAINER, heroPanelImage } from './constants'
 import type { HeroData } from './types'
+
+const HERO_ALT = 'AFRS forensic science laboratory and training facility in Indore'
 
 export function HeroSection({ heroData }: { heroData: HeroData }) {
   const secondaryCTAUrl = heroData.secondaryCTAUrl || '/contact'
@@ -15,10 +16,14 @@ export function HeroSection({ heroData }: { heroData: HeroData }) {
     isAboutLink && /^(learn more|read more)$/i.test(secondaryCTALabel.trim())
       ? 'Learn about AFRS'
       : secondaryCTALabel
-  const heroImageSrc = resolveMediaUrl(
-    (heroData as HeroData & { heroImage?: number | Media | null })?.heroImage,
-    heroPanelImage,
-  )
+  const cmsSlides = (heroData.heroSlides ?? []).flatMap((photo) => {
+    const src = resolveMediaUrlOptional(photo)
+    return src ? [{ src, alt: (typeof photo === 'object' && photo.alt?.trim()) || HERO_ALT }] : []
+  })
+  const slides =
+    cmsSlides.length > 0
+      ? cmsSlides
+      : [{ src: resolveMediaUrl(heroData.heroImage, heroPanelImage), alt: HERO_ALT }]
 
   return (
     <section
@@ -63,19 +68,7 @@ export function HeroSection({ heroData }: { heroData: HeroData }) {
         </div>
         <div className="relative w-full max-w-[500px] mx-auto lg:ml-auto reveal-up">
           <div className="rounded-[2.5rem] border border-white/25 bg-white/10 p-4 shadow-2xl backdrop-blur-sm">
-            <Link href={'/courses'}>
-              <div className="relative h-[280px] sm:h-[380px] lg:h-[420px] rounded-[2rem] overflow-hidden">
-                <Image
-                  src={heroImageSrc}
-                  alt="AFRS forensic science laboratory and training facility in Indore"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 500px"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-brand-900/30 to-transparent" />
-              </div>
-            </Link>
+            <HeroSlideshow slides={slides} />
           </div>
         </div>
       </div>

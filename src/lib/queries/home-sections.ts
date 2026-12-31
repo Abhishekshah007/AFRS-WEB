@@ -6,7 +6,8 @@ import {
   defaultTrainingSection,
   defaultVideoSection,
 } from '@/data/defaults/home-sections'
-import { resolveMediaUrlOptional } from '@/lib/cms'
+import { aboutImage } from '@/components/home/sections/constants'
+import { resolveMediaUrlOptional, resolvePhotoPair } from '@/lib/cms'
 import type { HomePage, Media } from '@/payload-types'
 
 /**
@@ -48,6 +49,10 @@ export function resolveTrainingSection(cms?: HomePage['training']) {
   }
 }
 
+export function resolveHomeAboutPhoto(cms?: HomePage['aboutPhoto']) {
+  return resolvePhotoPair(cms?.image, cms?.imageBw, { src: aboutImage, alt: 'AFRS laboratory' })
+}
+
 export function resolveInternshipSection(cms?: HomePage['internship']) {
   const d = defaultInternshipSection
   return {
@@ -60,8 +65,7 @@ export function resolveInternshipSection(cms?: HomePage['internship']) {
     ),
     ctaLabel: text(cms?.ctaLabel, d.ctaLabel),
     ctaHref: text(cms?.ctaHref, d.ctaHref),
-    imageUrl: image(cms?.image, d.imageUrl),
-    imageAlt: imageAlt(cms?.image, d.imageAlt),
+    photo: resolvePhotoPair(cms?.image, cms?.imageBw, { src: d.imageUrl, alt: d.imageAlt }),
   }
 }
 

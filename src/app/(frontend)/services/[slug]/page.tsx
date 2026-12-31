@@ -3,7 +3,7 @@ import { ServiceDetailView } from '@/components/service-detail/ServiceDetailView
 import { defaultHelpCards, featuresToHelpCards } from '@/components/service-detail/buildServiceContent'
 import type { ServiceDetailData } from '@/components/service-detail/types'
 import { SERVICE_DETAIL_IMAGES } from '@/components/service-detail/tokens'
-import { resolveMediaUrl, richTextToPlain } from '@/lib/cms'
+import { resolveMediaUrl, resolvePhotoPair, richTextToPlain } from '@/lib/cms'
 import { serviceGalleryHref } from '@/lib/gallery/constants'
 import { getServiceGallerySlides } from '@/lib/queries/gallery'
 import { getPayloadClient } from '@/lib/payload'
@@ -71,10 +71,11 @@ export default async function ServiceDetailPage({ params }: Props) {
   if (!srv) notFound()
 
   const site = siteSettings as SiteSetting
-  const bannerUrl = resolveMediaUrl(
-    srv.banner as number | Media | null | undefined,
-    SERVICE_DETAIL_IMAGES.hero,
-  )
+  const banner = resolvePhotoPair(srv.banner, srv.bannerBw, {
+    src: SERVICE_DETAIL_IMAGES.hero,
+    alt: `${srv.title} — AFSL forensic service`,
+  })
+  const bannerUrl = banner.src
   const overviewImageUrl = resolveMediaUrl(
     srv.overviewImage as number | Media | null | undefined,
     resolveMediaUrl(
@@ -89,7 +90,7 @@ export default async function ServiceDetailPage({ params }: Props) {
       srv.excerpt ||
       'Meticulous forensic investigation services preserving evidence integrity from scene to laboratory analysis.',
     contentPlain: richTextToPlain(srv.content, 4000),
-    bannerUrl,
+    banner,
     overviewImageUrl,
     category: srv.category,
     helpHeading: srv.helpHeading,

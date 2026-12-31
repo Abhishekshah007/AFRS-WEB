@@ -19,21 +19,21 @@ export const fallbackCatalog: CatalogItem[] = [
     title: 'DNA Analysis',
     slug: 'dna-analysis',
     desc: 'Advanced biological profiling for victim identification, paternity, and suspect elimination with court-admissible reporting.',
-    banner: fallbackBanners[0],
+    banner: { src: fallbackBanners[0], alt: '' },
   },
   {
     id: 'docs',
     title: 'Questioned Documents',
     slug: 'questioned-documents',
     desc: 'Handwriting, typeface, ink analysis, and alteration detection using standard forensic protocols.',
-    banner: fallbackBanners[1],
+    banner: { src: fallbackBanners[1], alt: '' },
   },
   {
     id: 'fp',
     title: 'Fingerprint Analysis',
     slug: 'fingerprint-analysis',
     desc: 'Latent print development, AFIS matching, and comparative examination for criminal investigations.',
-    banner: fallbackBanners[2],
+    banner: { src: fallbackBanners[2], alt: '' },
   },
 ]
 

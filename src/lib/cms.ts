@@ -37,6 +37,20 @@ export function resolveMediaUrlOptional(
   return undefined
 }
 
+export type PhotoPair = { src: string; alt: string; bwSrc?: string }
+
+/** A colour photo with its optional black-and-white version, or the built-in photo. */
+export function resolvePhotoPair(
+  color: number | Media | null | undefined,
+  blackWhite: number | Media | null | undefined,
+  fallback: { src: string; alt: string },
+): PhotoPair {
+  const src = resolveMediaUrlOptional(color)
+  if (!src) return fallback
+  const alt = (typeof color === 'object' && color?.alt?.trim()) || fallback.alt
+  return { src, alt, bwSrc: resolveMediaUrlOptional(blackWhite) }
+}
+
 export { FALLBACK_BANNER_IMAGE, FALLBACK_LOGO_IMAGE }
 
 export function richTextToPlain(

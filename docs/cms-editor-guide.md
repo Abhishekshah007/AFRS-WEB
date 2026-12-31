@@ -24,7 +24,7 @@ Everything on the public site is now edited in the CMS. Leaving a text field emp
 | Phone, email, address (also used for Google business details) | Site-wide settings → Site identity (+ *Head office address (for Google)*) |
 | Chatbot extra facts and suggested questions | Site identity → *Website assistant (chatbot)* |
 
-Images left empty keep the current picture. Articles without a cover automatically use the same generated image that appears when the link is shared.
+Home hero photos: Home page → *Hero & headings* → **Slideshow photos** (square, any order). Photos with a **Black-and-white version** turn to colour under the mouse (home About and Internship sections, About page hero and Our Purpose). Images left empty keep the current picture. Articles without a cover automatically use the same generated image that appears when the link is shared.
 
 ## Forms and inquiries
 
@@ -134,6 +134,7 @@ Public gallery URL patterns:
 - Each service has a **slug** used in URLs (`/services/[slug]`).
 - **Published** must be on.
 - **Order** controls listing on `/services`.
+- **Banner** (1920 × 1080 px) is the photo at the top of the service page and on its card. Add its **black-and-white version** below it to get the colour-on-hover effect.
 - Link gallery images via Gallery Items → **Service** field.
 
 ## Events

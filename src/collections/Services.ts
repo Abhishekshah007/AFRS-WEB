@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { editorManagedPublishedAccess } from '../access'
 import { ADMIN_GROUPS } from '../config/adminGroups'
 import { contentRichTextField, excerptField, slugField } from '../fields'
+import { blackWhiteImageField } from '../fields/photoPair'
 import { orderField, publishedField } from '../fields/publishing'
 
 export const Services: CollectionConfig = {
@@ -23,7 +24,15 @@ export const Services: CollectionConfig = {
     { name: 'title', type: 'text', required: true },
     slugField(),
     { name: 'icon', type: 'upload', relationTo: 'media' },
-    { name: 'banner', type: 'upload', relationTo: 'media' },
+    {
+      name: 'banner',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        description: 'Wide photo (1920 × 1080 px) at the top of the service page and on its card.',
+      },
+    },
+    blackWhiteImageField('bannerBw'),
     {
       name: 'overviewImage',
       type: 'upload',

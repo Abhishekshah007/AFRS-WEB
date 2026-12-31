@@ -192,7 +192,7 @@ describe('default page data', () => {
   it('returns usable about page fallback', () => {
     const data = getDefaultAboutPageData()
     expect(data.featuredLeaders.length).toBeGreaterThan(0)
-    expect(data.heroImage).toBeTruthy()
+    expect(data.heroPhoto.src).toBeTruthy()
     expect(data.galleryItems.length).toBeGreaterThan(0)
   })
 

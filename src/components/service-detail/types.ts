@@ -1,9 +1,11 @@
+import type { PhotoPair } from '@/lib/cms'
+
 export type ServiceDetailData = {
   slug: string
   title: string
   excerpt: string
   contentPlain: string
-  bannerUrl: string
+  banner: PhotoPair
   overviewImageUrl: string
   category?: string | null
   helpHeading?: string | null

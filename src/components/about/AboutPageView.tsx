@@ -4,6 +4,7 @@ import { AboutPillarsSection } from '@/components/about/AboutPillarsSection'
 import { AboutRoadmapSection } from '@/components/about/AboutRoadmapSection'
 import { OurAchievementsSection } from '@/components/shared/OurAchievementsSection'
 import { aboutTokens } from '@/components/about/tokens'
+import type { PhotoPair } from '@/lib/cms'
 import { SiteGallerySection } from '@/components/gallery/SiteGallerySection'
 import type { SiteGalleryItem } from '@/components/gallery/SiteGallerySection'
 import { CertificationsSection } from '@/components/about/CertificationsSection'
@@ -33,7 +34,8 @@ export type AboutPageViewProps = {
   partnershipItems: string[]
   futureRoadmapItems: string[]
   membershipReasons: string[]
-  heroImage?: string
+  heroPhoto: PhotoPair
+  purposePhoto: PhotoPair
   galleryItems: SiteGalleryItem[]
 }
 
@@ -51,7 +53,8 @@ export function AboutPageView({
   partnershipItems,
   futureRoadmapItems,
   membershipReasons,
-  heroImage,
+  heroPhoto,
+  purposePhoto,
   galleryItems,
 }: Readonly<AboutPageViewProps>) {
   const heroTitle = sectionText.aboutHeading || 'Advancing the Frontiers of Forensic Science'
@@ -68,8 +71,7 @@ export function AboutPageView({
         subtitle={heroSubtitle}
         ctaLabel={sectionText.heroCtaLabel ?? 'Download Society Profile'}
         ctaHref={sectionText.heroCtaHref ?? '#vision'}
-        imageSrc={heroImage}
-        imageAlt={sectionText.heroImageAlt ?? undefined}
+        photo={heroPhoto}
       />
 
       <VisionMissionPurpose
@@ -87,7 +89,7 @@ export function AboutPageView({
         purposeTitle={sectionText.purposeTitle ?? undefined}
         purposeBody={sectionText.purposeBody ?? undefined}
         purposeHighlight={sectionText.purposeHighlight ?? undefined}
-        purposeImageAlt={sectionText.purposeImageAlt ?? undefined}
+        purposePhoto={purposePhoto}
       />
 
       <LeadershipSection

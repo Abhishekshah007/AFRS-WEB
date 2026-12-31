@@ -73,7 +73,7 @@ export function ServiceDetailView({
       <ServiceDetailHero
         title={service.title}
         description={service.excerpt}
-        bannerUrl={service.bannerUrl}
+        banner={service.banner}
       />
       <ServiceOverviewSection
         title={overviewTitle}

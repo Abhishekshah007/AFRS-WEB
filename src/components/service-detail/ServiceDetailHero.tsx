@@ -1,38 +1,26 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import { HeroStagger, HeroStaggerItem } from '@/components/motion/HeroStagger'
 import { serviceDetailTokens } from '@/components/service-detail/tokens'
+import { HoverColorImages } from '@/components/ui/HoverColorPhoto'
+import type { PhotoPair } from '@/lib/cms'
 import { ShieldCheck } from 'lucide-react'
 
 export type ServiceDetailHeroProps = {
   title: string
   description: string
-  bannerUrl: string
+  banner: PhotoPair
 }
 
-export function ServiceDetailHero({
-  title,
-  description,
-  bannerUrl: _bannerUrl,
-}: ServiceDetailHeroProps) {
+export function ServiceDetailHero({ title, description, banner }: ServiceDetailHeroProps) {
   return (
     <section
-      className="relative flex min-h-110 items-center overflow-hidden py-16 md:h-145 md:min-h-0 md:py-0"
+      className="hover-photo relative flex min-h-110 items-center overflow-hidden py-16 md:h-145 md:min-h-0 md:py-0"
       aria-labelledby="service-hero-title"
     >
-      <Image
-        src={_bannerUrl}
-        alt={`${title} — AFSL forensic service`}
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover hero-ken-burns"
-      />
+      <HoverColorImages photo={banner} priority sizes="100vw" className="hero-ken-burns" />
 
-      {/* Light misty overlay — matches the bright reference image tone */}
-      <div className="absolute inset-0 bg-linear-to-r from-white/10 via-white/20 to-white/10 pointer-events-none" />
-      {/* Subtle bottom fade for grounding */}
-      <div className="absolute inset-0 bg-linear-to-r from-white/10 via-transparent to-transparent pointer-events-none" />
+      {/* Keeps the text readable on any photo; the right side stays clear on wide screens. */}
+      <div className="absolute inset-0 bg-black/60 pointer-events-none md:bg-transparent md:bg-linear-to-r md:from-black/85 md:via-black/50 md:via-45% md:to-transparent md:to-75%" />
 
       <div className={`${serviceDetailTokens.container} relative z-10 w-full`}>
         <HeroStagger className="max-w-140">

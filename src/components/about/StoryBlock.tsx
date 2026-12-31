@@ -1,5 +1,7 @@
 import Image from 'next/image'
 import { aboutTokens } from '@/components/about/tokens'
+import { HoverColorPhoto } from '@/components/ui/HoverColorPhoto'
+import type { PhotoPair } from '@/lib/cms'
 
 export type StoryBlockProps = {
   badge: string
@@ -7,8 +9,9 @@ export type StoryBlockProps = {
   title: string
   body: string
   highlight: { icon: string; text: string }
-  imageSrc: string
-  imageAlt: string
+  photo: PhotoPair
+  /** Show the whole square photo instead of a wide crop. */
+  square?: boolean
   /** Image on the right when true (desktop). */
   imageRight?: boolean
   id?: string
@@ -23,8 +26,8 @@ export function StoryBlock({
   title,
   body,
   highlight,
-  imageSrc,
-  imageAlt,
+  photo,
+  square = false,
   imageRight = true,
   id,
 }: StoryBlockProps) {
@@ -60,13 +63,19 @@ export function StoryBlock({
     </div>
   )
 
-  const imageCol = (
+  const imageCol = square ? (
+    <div
+      className={`mx-auto w-full max-w-[480px] overflow-hidden ${aboutTokens.radiusImage} bg-slate-100 shadow-md`}
+    >
+      <HoverColorPhoto photo={photo} sizes="(max-width: 540px) 100vw, 480px" />
+    </div>
+  ) : (
     <div
       className={`relative aspect-[4/3] sm:aspect-[16/11] overflow-hidden ${aboutTokens.radiusImage} bg-slate-100 shadow-md`}
     >
       <Image
-        src={imageSrc}
-        alt={imageAlt}
+        src={photo.src}
+        alt={photo.alt}
         fill
         sizes="(max-width: 1024px) 100vw, 50vw"
         className="object-cover"

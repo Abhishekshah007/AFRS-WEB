@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { HoverColorImages } from '@/components/ui/HoverColorPhoto'
 import {
   Award,
   BadgeCheck,
@@ -434,15 +435,13 @@ export function ServicesPageView({
               <Link
                 key={item.id}
                 href={`/services/${item.slug}`}
-                className="card-pop group flex h-full flex-col overflow-hidden rounded-[16px] border border-[#dce4ef] bg-white shadow-sm"
+                className="hover-photo card-pop group flex h-full flex-col overflow-hidden rounded-[16px] border border-[#dce4ef] bg-white shadow-sm"
               >
                 <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden">
-                  <Image
-                    src={item.banner}
-                    alt={item.title}
-                    fill
+                  <HoverColorImages
+                    photo={item.banner}
                     sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover transition duration-500 group-hover:scale-105"
+                    className="transition duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1A0C0F]/85 via-[#1A0C0F]/12 to-transparent" />
                   <span className="absolute bottom-5 left-5 flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#75162D] text-white">

@@ -11,6 +11,7 @@ import {
   homeTrainingSectionField,
   homeVideoSectionField,
 } from '../fields/homeSections'
+import { heroSlidesField, photoPairField } from '../fields/photoPair'
 export const HomePage: GlobalConfig = {
   slug: 'homePage',
   label: 'Home page',
@@ -48,9 +49,16 @@ export const HomePage: GlobalConfig = {
                 { name: 'primaryCTAUrl', type: 'text', defaultValue: '/courses' },
                 { name: 'secondaryCTALabel', type: 'text', defaultValue: 'Learn More' },
                 { name: 'secondaryCTAUrl', type: 'text', defaultValue: '/about' },
-                { name: 'heroImage', type: 'upload', relationTo: 'media' },
+                heroSlidesField,
+                {
+                  name: 'heroImage',
+                  type: 'upload',
+                  relationTo: 'media',
+                  admin: { description: 'Used only when there are no slideshow photos.' },
+                },
               ],
             },
+            photoPairField('aboutPhoto', 'About AFRS photo (below Events)'),
             {
               name: 'sectionText',
               type: 'group',
